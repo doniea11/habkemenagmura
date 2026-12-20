@@ -6,238 +6,65 @@
   <title>Absensi Upacara HAB ke 81</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
-    :root {
-      --g-dark: #064e3b;
-      --g-main: #047857;
-      --g-mid: #059669;
-      --g-light: #10b981;
-      --gold-bright: #fde047;
-      --gold-logo: #facc15;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: linear-gradient(160deg, #ecfdf5 0%, #f1f5f9 48%, #d1fae5 100%);
-      background-attachment: fixed;
-      color: #1e293b;
-    }
-    .header {
-      background: linear-gradient(120deg, var(--g-dark), var(--g-main), var(--g-mid), var(--g-main));
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(4, 120, 87, 0.24);
-    }
-    .header-inner { max-width: 820px; margin: 0 auto; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .header h1 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      color: var(--gold-bright);
-      text-shadow: 0 2px 6px rgba(6, 78, 59, 0.75), 0 0 12px rgba(250, 204, 21, 0.28);
-    }
-    .header p { margin: 2px 0 0; font-size: 12px; color: #d1fae5; }
-    .btn { border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn:hover { filter: brightness(1.05); }
-    .btn-admin {
-      background: rgba(6, 78, 59, 0.75);
-      color: #fff;
-      border: 1px solid rgba(167, 243, 208, 0.65);
-    }
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(90deg, var(--g-main), var(--g-mid), var(--g-light));
-      color: #fff;
-      padding: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      border-radius: 10px;
-    }
-    .btn-dark { background: #334155; color: #fff; }
-    .btn-green { background: linear-gradient(90deg, var(--g-main), var(--g-mid)); color: #fff; }
-    .btn-amber { background: #d97706; color: #fff; }
-    .btn-blue { background: #2563eb; color: #fff; padding: 6px 10px; font-size: 11px; }
-    .btn-pdf { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 11px; }
-    .btn-wa { background: #16a34a; color: #fff; padding: 6px 10px; font-size: 11px; }
-    .btn-danger { background: #b91c1c; color: #fff; padding: 5px 8px; font-size: 11px; }
-    .container { max-width: 820px; margin: 0 auto; padding: 16px; }
-    .card {
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 4px 16px rgba(6, 78, 59, 0.06);
-      border: 1px solid #d1fae5;
-      margin-bottom: 14px;
-    }
-    .logo-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 75px; }
-    .logo-box img { max-height: 115px; max-width: 100%; object-fit: contain; }
-    .alert-box { background: #fffbeb; border-left: 4px solid #f59e0b; color: #92400e; text-align: center; }
-    .gps-box { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 12px; margin-bottom: 14px; }
-    .gps-ok { background: linear-gradient(90deg, #ecfdf5, #d1fae5); border-color: #6ee7b7; color: #065f46; }
-    .gps-warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #064e3b; }
-    input, select { width: 100%; padding: 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
-    .field-error { border-color: #dc2626 !important; background: #fef2f2 !important; }
-    .validation-alert {
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      border-left: 4px solid #dc2626;
-      color: #991b1b;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 12px;
-    }
-    .validation-alert strong { display: block; font-size: 13px; margin-bottom: 6px; }
-    .validation-alert ul { margin: 0; padding-left: 18px; }
-    .validation-alert li { margin-bottom: 3px; }
-    .disabled-field { background: #f1f5f9 !important; color: #94a3b8 !important; cursor: not-allowed; }
-    .photo-center { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    .result-box { text-align: center; border-top: 4px solid var(--g-mid); }
-    .badge { display: inline-block; background: #d1fae5; color: #064e3b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 6px; }
-    .no-urut { font-size: 44px; font-weight: 800; color: var(--g-main); letter-spacing: 4px; margin: 6px 0; }
-    .meta-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; max-width: 420px; margin: 10px auto 0; text-align: left; font-size: 12px; line-height: 1.65; }
-    .meta-row { margin-bottom: 4px; }
-    .meta-row:last-child { margin-bottom: 0; }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 998; }
-    .modal-card { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 400px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); border-top: 4px solid var(--g-main); }
-    .modal-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: #991b1b; }
-    .modal-success-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: var(--g-dark); }
-    .confirm-check-box {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-      border-radius: 10px;
-      padding: 12px;
-      margin: 12px 0 16px;
-      font-size: 12px;
-      color: #064e3b;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .confirm-check-box input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-      flex-shrink: 0;
-      accent-color: #047857;
-      cursor: pointer;
-    }
-
-    .loading-overlay { position: fixed; inset: 0; background: rgba(6, 78, 59, 0.35); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
-    .loading-card { background: #fff; border-radius: 12px; padding: 20px 24px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); max-width: 300px; width: 100%; border-top: 4px solid var(--g-mid); }
-    .spinner { width: 32px; height: 32px; border: 3px solid #d1fae5; border-top-color: var(--g-main); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 10px; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .attendee-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-    .attendee-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--g-dark); }
-    .count-pill { background: linear-gradient(90deg, #d1fae5, #a7f3d0); color: #064e3b; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
-    .attendee-hint { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 12px; text-align: center; font-size: 12px; color: #475569; }
-    .attendee-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
-    .attendee-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-    .attendee-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .attendee-no { background: var(--g-main); color: #fff; font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 6px; letter-spacing: 1px; }
-    .attendee-detail { font-size: 12px; color: #334155; line-height: 1.55; margin-top: 6px; }
-    .attendee-line { margin-bottom: 3px; }
-    .attendee-line:last-child { margin-bottom: 0; }
-    .attendee-barcode-wrap { background: #fff; border: 1px dashed #86efac; border-radius: 8px; padding: 8px; text-align: center; }
-    .attendee-barcode-wrap canvas { width: 126px; height: 126px; display: inline-block; image-rendering: pixelated; }
-    #barcodeCanvas { width: 156px; height: 156px; display: inline-block; image-rendering: pixelated; border: 1px solid #d1fae5; border-radius: 8px; padding: 4px; background: #fff; }
-
-    .report-toolbar { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    .report-kop { text-align: center; border-bottom: 2px solid #064e3b; padding-bottom: 10px; margin-bottom: 12px; }
-    .report-kop-1 { font-size: 13px; font-weight: 800; color: #064e3b; }
-    .report-kop-2 { font-size: 12px; font-weight: 800; color: #047857; margin-top: 2px; }
-    .report-kop-sub { font-size: 11px; color: #475569; margin-top: 2px; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th { background: #f8fafc; font-weight: 700; }
-    .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
-    .hidden { display: none !important; }
-    .muted { color: #64748b; font-size: 11px; }
+    :root { --g-dark:#064e3b; --g-main:#047857; --g-mid:#059669; --g-light:#10b981; --gold-bright:#fde047; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:linear-gradient(160deg,#ecfdf5 0%,#f1f5f9 48%,#d1fae5 100%); background-attachment:fixed; color:#1e293b; }
+    .header { background:linear-gradient(120deg,var(--g-dark),var(--g-main),var(--g-mid),var(--g-main)); color:#fff; }
+    .header-inner { max-width:820px; margin:0 auto; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .header h1 { margin:0; font-size:19px; font-weight:900; color:var(--gold-bright); }
+    .header p { margin:2px 0 0; font-size:12px; color:#d1fae5; }
+    .btn { border:none; border-radius:8px; padding:8px 12px; font-size:12px; font-weight:600; cursor:pointer; }
+    .btn-admin { background:rgba(6,78,59,.75); color:#fff; border:1px solid rgba(167,243,208,.65); }
+    .btn-primary { width:100%; background:linear-gradient(90deg,var(--g-main),var(--g-mid),var(--g-light)); color:#fff; padding:12px; font-size:14px; font-weight:700; border-radius:10px; }
+    .btn-green { background:linear-gradient(90deg,var(--g-main),var(--g-mid)); color:#fff; }
+    .btn-amber { background:#d97706; color:#fff; }
+    .btn-blue { background:#2563eb; color:#fff; padding:6px 10px; font-size:11px; }
+    .btn-danger { background:#b91c1c; color:#fff; padding:5px 8px; font-size:11px; }
+    .container { max-width:820px; margin:0 auto; padding:16px; }
+    .card { background:rgba(255,255,255,.96); border-radius:14px; padding:18px; border:1px solid #d1fae5; margin-bottom:14px; }
+    .gps-box { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; font-size:12px; margin-bottom:14px; }
+    .gps-ok { background:#ecfdf5; border-color:#6ee7b7; color:#065f46; }
+    .gps-warn { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+    .form-group { margin-bottom:14px; }
+    label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; color:#064e3b; }
+    input, select { width:100%; padding:10px; font-size:13px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; }
+    .disabled-field { background:#f1f5f9 !important; color:#94a3b8 !important; cursor:not-allowed; }
+    .row-flex { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+    .result-box { text-align:center; border-top:4px solid var(--g-mid); }
+    .no-urut { font-size:44px; font-weight:800; color:var(--g-main); letter-spacing:4px; margin:6px 0; }
+    .meta-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 14px; max-width:420px; margin:10px auto 0; text-align:left; font-size:12px; line-height:1.65; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:998; }
+    .modal-card { background:#fff; border-radius:14px; padding:20px; width:100%; max-width:400px; border-top:4px solid var(--g-main); }
+    .loading-overlay { position:fixed; inset:0; background:rgba(6,78,59,.35); display:flex; align-items:center; justify-content:center; padding:16px; z-index:999; }
+    .loading-card { background:#fff; border-radius:12px; padding:20px 24px; text-align:center; max-width:300px; width:100%; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th, td { padding:8px; border-bottom:1px solid #e2e8f0; text-align:left; }
+    .table-wrap { overflow-x:auto; border:1px solid #e2e8f0; border-radius:8px; }
+    .hidden { display:none !important; }
+    .muted { color:#64748b; font-size:11px; }
   </style>
 </head>
 <body>
-
   <div id="adminLoginModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h2 class="modal-title">HANYA UNTUK ADMIN !!!</h2>
-      <p class="muted" style="margin:0 0 12px;">Masukkan Password Admin untuk mengakses panel.</p>
-      <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
-        <div class="form-group" style="margin-bottom:14px;">
+      <h3 style="margin:0 0 8px;color:#991b1b;">HANYA UNTUK ADMIN</h3>
+      <form onsubmit="submitAdminLogin(event)">
+        <div class="form-group">
           <label for="adminPassInput">Password Admin</label>
-          <input type="password" id="adminPassInput" autocomplete="current-password" placeholder="••••••••" required>
+          <input type="password" id="adminPassInput" required>
         </div>
         <div class="row-flex" style="justify-content:flex-end;">
-          <button type="button" class="btn" style="background:#e2e8f0;color:#1e293b;" onclick="closeAdminLoginModal()">Batal</button>
+          <button type="button" class="btn" onclick="closeAdminLoginModal()">Batal</button>
           <button type="submit" class="btn btn-green">Masuk</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="confirmHandoverModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h2 class="modal-success-title">Konfirmasi Penyerahan Hadiah</h2>
-      <p style="margin:4px 0 10px;font-size:12px;color:#334155;line-height:1.55;">
-        Pastikan nomor undian sudah ditemukan dan hadiah sudah diserahkan serta diterima oleh peserta sebelum disimpan.
-      </p>
-      <div class="meta-box" style="margin:0 0 10px;max-width:100%;">
-        <div class="meta-row"><strong>NO. UNDIAN:</strong> <span id="confirmNoText">-</span></div>
-        <div class="meta-row"><strong>NAMA PESERTA:</strong> <span id="confirmNamaText">-</span></div>
-      </div>
-      <label class="confirm-check-box" for="chkHadiahDiterima">
-        <input type="checkbox" id="chkHadiahDiterima" onchange="toggleConfirmSaveButton()">
-        <span>Saya menyatakan bahwa hadiah telah diberikan dan diterima oleh peserta yang bersangkutan.</span>
-      </label>
-      <div class="row-flex" style="justify-content:flex-end;">
-        <button type="button" class="btn" style="background:#e2e8f0;color:#1e293b;" onclick="closeConfirmHandoverModal()">Batal</button>
-        <button type="button" id="btnKonfirmasiSimpanPemenang" class="btn btn-green disabled-field" disabled onclick="eksekusiSimpanPemenang()">Ya, Hadiah Sudah Diterima & Simpan</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="confirmDeleteWinnerModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <p id="confirmDeleteWinnerMessage" style="margin:0 0 16px;font-size:13px;font-weight:600;color:#1e293b;line-height:1.55;"></p>
-      <div class="row-flex" style="justify-content:flex-end;">
-        <button type="button" class="btn" style="background:#e2e8f0;color:#1e293b;" onclick="closeConfirmDeleteWinnerModal()">Batal</button>
-        <button type="button" class="btn btn-danger" style="padding:8px 14px;font-size:12px;" onclick="eksekusiHapusPemenang()">Ya, Hapus</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="infoAlertModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <p id="infoAlertMessage" style="margin:0 0 16px;font-size:13px;font-weight:500;color:#1e293b;line-height:1.55;white-space:pre-line;"></p>
-      <div class="row-flex" style="justify-content:flex-end;">
-        <button type="button" class="btn btn-green" onclick="closeInfoAlertModal()">Oke</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="saveSuccessModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <p id="saveSuccessMessage" style="margin:0 0 16px;font-size:13px;font-weight:500;color:#1e293b;line-height:1.55;">Pengaturan jadwal dan koordinat berhasil disimpan!</p>
-      <div class="row-flex" style="justify-content:flex-end;">
-        <button type="button" class="btn btn-green" onclick="closeSaveSuccessModal()">Oke</button>
-      </div>
-    </div>
-  </div>
-
   <div id="loadingOverlay" class="loading-overlay hidden">
-    <div class="loading-card">
-      <div class="spinner"></div>
-      <div id="loadingText" style="font-size:13px;font-weight:600;color:#1e293b;">Memproses data...</div>
-    </div>
+    <div class="loading-card"><div id="loadingText">Memproses data...</div></div>
   </div>
 
   <header class="header">
@@ -246,40 +73,22 @@
         <h1>ABSENSI UPACARA HAB KE 81</h1>
         <p>Kantor Kementerian Agama Kabupaten Musi Rawas</p>
       </div>
-      <button type="button" id="btnOpenAdmin" class="btn btn-admin" onclick="toggleAdminModal()">Admin</button>
+      <button type="button" class="btn btn-admin" onclick="toggleAdminModal()">Admin</button>
     </div>
   </header>
 
   <main class="container">
-
-    <div id="heroLogoBox" class="card logo-box">
-      <img id="frontLogoImg" src="" alt="Logo Hari Amal Bakti ke-81" class="hidden">
-      <div id="logoFallbackBadge" style="text-align:center;">
-        <div style="font-size:22px;font-weight:900;color:#047857;letter-spacing:1px;">HAB KE-81</div>
-        <div style="font-size:12px;font-weight:600;color:#064e3b;">Hari Amal Bakti • Kantor Kemenag Kab. Musi Rawas</div>
-      </div>
-    </div>
-
-    <div id="closedBox" class="card alert-box hidden">
-      <h2 style="margin:0 0 4px;font-size:16px;">Informasi Absensi</h2>
-      <p id="closedMessage" style="margin:0;font-size:13px;"></p>
-    </div>
+    <div id="closedBox" class="card hidden"><p id="closedMessage"></p></div>
 
     <div id="formContainer" class="card">
       <div id="gpsStatus" class="gps-box">
-        <span id="gpsText">Mendeteksi titik koordinat GPS otomatis...</span>
-        <button type="button" class="btn btn-blue" onclick="cekLokasi()">Refresh GPS</button>
+        <span id="gpsText">Mendeteksi titik koordinat GPS...</span>
+        <button type="button" class="btn btn-blue" onclick="startAutoGps()">Refresh GPS</button>
       </div>
-
-      <div id="validationAlertBox" class="validation-alert hidden">
-        <strong>Penyimpanan ditolak! Mohon periksa bagian berikut:</strong>
-        <ul id="validationAlertList"></ul>
-      </div>
-
-      <form id="absenForm" novalidate onsubmit="submitForm(event)">
+      <form id="absenForm" onsubmit="submitForm(event)">
         <div class="form-group">
-          <label>Satuan Kerja <span style="color:#dc2626">*</span></label>
-          <select id="satker" onchange="handleSatkerChange(); clearFieldError('satker');">
+          <label>Satuan Kerja *</label>
+          <select id="satker" onchange="handleSatkerChange()" required>
             <option value="">-- Pilih Satuan Kerja --</option>
             <option value="INTERNAL KEMENAG">INTERNAL KEMENAG</option>
             <option value="MADRASAH">MADRASAH</option>
@@ -289,1173 +98,280 @@
             <option value="UNDANGAN">UNDANGAN</option>
           </select>
         </div>
-
-        <div id="boxMadrasah" class="form-group">
+        <div class="form-group">
           <label>Kategori Madrasah</label>
-          <select id="jenisMadrasah" disabled class="disabled-field" onchange="clearFieldError('jenisMadrasah')">
-            <option value="">-- Pilih Negeri / Swasta --</option>
+          <select id="jenisMadrasah" disabled class="disabled-field">
+            <option value="">-- Pilih --</option>
             <option value="MADRASAH NEGERI">MADRASAH NEGERI</option>
             <option value="MADRASAH SWASTA">MADRASAH SWASTA</option>
           </select>
         </div>
-
         <div id="boxUndangan" class="form-group hidden">
-          <label>Unsur Undangan <span style="color:#dc2626">*</span></label>
-          <select id="unsurUndangan" onchange="clearFieldError('unsurUndangan')">
-            <option value="">-- Pilih Unsur Undangan --</option>
+          <label>Unsur Undangan</label>
+          <select id="unsurUndangan">
+            <option value="">-- Pilih --</option>
             <option value="UNSUR PENSIUNAN">UNSUR PENSIUNAN</option>
             <option value="KEDINASAN">KEDINASAN</option>
           </select>
         </div>
-
-        <div id="regulerFields">
-          <div class="form-group">
-            <label>Status <span style="color:#dc2626">*</span></label>
-            <select id="status" onchange="handleStatusChange(); clearFieldError('status');">
-              <option value="">-- Pilih Status --</option>
-              <option value="ASN">ASN</option>
-              <option value="NON ASN">NON ASN</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Kecamatan (Kab. Musi Rawas) <span style="color:#dc2626">*</span></label>
-            <select id="kecamatan" onchange="clearFieldError('kecamatan')">
-              <option value="">-- Pilih Kecamatan --</option>
-              <option value="TUGUMULYO">TUGUMULYO</option>
-              <option value="MUARA BELITI">MUARA BELITI</option>
-              <option value="PURWODADI">PURWODADI</option>
-              <option value="MEGANG SAKTI">MEGANG SAKTI</option>
-              <option value="SUMBER HARTA">SUMBER HARTA</option>
-              <option value="STL ULU TERAWAS">STL ULU TERAWAS</option>
-              <option value="SELANGIT">SELANGIT</option>
-              <option value="SUKAKARYA">SUKAKARYA</option>
-              <option value="MUARA KELINGI">MUARA KELINGI</option>
-              <option value="MUARA LAKITAN">MUARA LAKITAN</option>
-              <option value="JAYALOKA">JAYALOKA</option>
-              <option value="BULANG TENGAH SUKU ULU (BTS ULU)">BULANG TENGAH SUKU ULU (BTS ULU)</option>
-              <option value="TUAH NEGERI">TUAH NEGERI</option>
-              <option value="TIANG PUMPUNG KEPUNGUT (TPK)">TIANG PUMPUNG KEPUNGUT (TPK)</option>
-            </select>
-          </div>
-        </div>
-
         <div class="form-group">
-          <label>Nama Lengkap <span style="color:#dc2626">*</span></label>
-          <input type="text" id="nama" oninput="this.value = this.value.toUpperCase(); clearFieldError('nama');" placeholder="KETIK NAMA LENGKAP ANDA">
+          <label>Status</label>
+          <select id="status" onchange="handleStatusChange()">
+            <option value="">-- Pilih Status --</option>
+            <option value="ASN">ASN</option>
+            <option value="NON ASN">NON ASN</option>
+          </select>
         </div>
-
         <div class="form-group">
-          <div class="row-flex" style="justify-content:space-between;">
-            <label style="margin:0;">NIP (Khusus ASN - 18 Digit Angka)</label>
-            <span id="nipCounter" class="muted">0/18</span>
-          </div>
-          <input type="text" id="nip" disabled inputmode="numeric" maxlength="18" oninput="handleNipInput(this); clearFieldError('nip');" placeholder="Otomatis aktif jika status ASN (18 digit)" class="disabled-field">
+          <label>Kecamatan</label>
+          <select id="kecamatan">
+            <option value="">-- Pilih Kecamatan --</option>
+            <option value="MUARA BELITI">MUARA BELITI</option>
+            <option value="TUGUMULYO">TUGUMULYO</option>
+            <option value="PURWODADI">PURWODADI</option>
+            <option value="MEGANG SAKTI">MEGANG SAKTI</option>
+            <option value="SUMBER HARTA">SUMBER HARTA</option>
+            <option value="STL ULU TERAWAS">STL ULU TERAWAS</option>
+            <option value="SELANGIT">SELANGIT</option>
+            <option value="SUKAKARYA">SUKAKARYA</option>
+            <option value="MUARA KELINGI">MUARA KELINGI</option>
+            <option value="MUARA LAKITAN">MUARA LAKITAN</option>
+            <option value="JAYALOKA">JAYALOKA</option>
+            <option value="BULANG TENGAH SUKU ULU (BTS ULU)">BULANG TENGAH SUKU ULU (BTS ULU)</option>
+            <option value="TUAH NEGERI">TUAH NEGERI</option>
+            <option value="TIANG PUMPUNG KEPUNGUT (TPK)">TIANG PUMPUNG KEPUNGUT (TPK)</option>
+          </select>
         </div>
-
+        <div class="form-group">
+          <label>Nama Lengkap *</label>
+          <input type="text" id="nama" oninput="this.value=this.value.toUpperCase()" required>
+        </div>
+        <div class="form-group">
+          <label>NIP (18 Digit ASN)</label>
+          <input type="text" id="nip" disabled maxlength="18" class="disabled-field">
+        </div>
         <button type="submit" id="btnSimpan" class="btn btn-primary">SIMPAN ABSENSI</button>
       </form>
     </div>
 
     <div id="resultBox" class="card result-box hidden">
-      <span class="badge">ABSENSI BERHASIL TERCATAT</span>
-      <div class="muted">NOMOR URUT / UNDIAN BERHADIAH</div>
+      <div class="muted">NOMOR URUT / UNDIAN</div>
       <div id="resNoUrut" class="no-urut">0000</div>
-      <div class="photo-center" style="margin:10px 0;">
-        <canvas id="barcodeCanvas" width="156" height="156"></canvas>
-        <div class="muted">Arahkan kamera scanner ke kotak titik-titik untuk membaca nomor</div>
-      </div>
+      <canvas id="barcodeCanvas"></canvas>
       <div class="meta-box">
-        <div class="meta-row"><strong>NAMA:</strong> <span id="resNama"></span></div>
-        <div class="meta-row"><strong>NIP:</strong> <span id="resNip"></span></div>
-        <div class="meta-row"><strong>SATUAN KERJA:</strong> <span id="resSatker"></span></div>
-        <div class="meta-row"><strong>KECAMATAN:</strong> <span id="resKecamatan"></span></div>
-        <div class="meta-row"><strong>WAKTU ABSEN:</strong> <span id="resWaktu"></span></div>
+        <div><strong>NAMA:</strong> <span id="resNama"></span></div>
+        <div><strong>NIP:</strong> <span id="resNip"></span></div>
+        <div><strong>SATKER:</strong> <span id="resSatker"></span></div>
+        <div><strong>WAKTU:</strong> <span id="resWaktu"></span></div>
       </div>
-      <p class="muted" style="margin-top:10px;">Gambar bukti nomor undian otomatis diunduh ke perangkat Anda (klik tombol di bawah jika belum terunduh).</p>
-      <div class="row-flex" style="justify-content:center;gap:8px;">
-        <button type="button" class="btn btn-blue" style="padding:9px 14px;font-size:12px;" onclick="unduhGambarBuktiAbsen()">Simpan Gambar Bukti</button>
-        <button type="button" class="btn btn-green" onclick="resetFormUntukAbsenLagi()">Absen Peserta Lain</button>
-      </div>
+      <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="resetForm()">Absen Peserta Lain</button>
     </div>
 
     <div id="adminPanel" class="card hidden">
-      <div class="row-flex" style="justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:16px;">Panel Administrator</h2>
-        <button type="button" class="btn" style="background:#e2e8f0;" onclick="tutupAdmin()">Tutup</button>
+      <div class="row-flex" style="justify-content:space-between;margin-bottom:12px;">
+        <h3 style="margin:0;">Panel Administrator</h3>
+        <button type="button" class="btn" onclick="tutupAdmin()">Tutup</button>
       </div>
-
-      <div class="row-flex" style="margin-bottom:14px;">
-        <button type="button" id="btnTabRekap" class="btn btn-green" onclick="switchTab('tabRekap')">Rekap Peserta</button>
-        <button type="button" id="btnTabPemenang" class="btn" style="background:#e2e8f0;" onclick="switchTab('tabPemenang')">Cari & Input Nomor Pemenang</button>
-        <button type="button" id="btnTabJadwal" class="btn" style="background:#e2e8f0;" onclick="switchTab('tabJadwal')">Jadwal & Koordinat</button>
-        <button type="button" id="btnLaporanPemenang" class="btn btn-pdf" onclick="bukaHalamanLaporan('PEMENANG')">Laporan Pemenang</button>
+      <div class="row-flex" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-green" onclick="switchTab('tabRekap')">Rekap</button>
+        <button type="button" class="btn btn-amber" onclick="switchTab('tabPemenang')">Pemenang</button>
+        <button type="button" class="btn btn-blue" onclick="switchTab('tabJadwal')">Jadwal & GPS</button>
       </div>
-
       <div id="tabRekap">
-        <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
-          <span style="font-size:12px;font-weight:700;">Total Peserta Hadir: <span id="totalHadir">0</span></span>
-          <div class="row-flex">
-            <button type="button" class="btn btn-pdf" onclick="bukaHalamanLaporan('PESERTA')">Rekap PDF</button>
-            <button type="button" class="btn btn-blue" onclick="loadAdminData()">Refresh</button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Nama</th>
-                <th>Satker</th>
-                <th>Kecamatan</th>
-              </tr>
-            </thead>
-            <tbody id="tabelRekapBody"></tbody>
-          </table>
-        </div>
+        <div class="table-wrap"><table><thead><tr><th>No</th><th>Nama</th><th>Satker</th><th>Kecamatan</th></tr></thead><tbody id="tabelRekapBody"></tbody></table></div>
       </div>
-
       <div id="tabPemenang" class="hidden">
-        <div class="form-group" style="background:#fffbeb;border:1px solid #fde68a;padding:12px;border-radius:8px;">
-          <label>Cari & Input Nomor Undian Pemenang</label>
-          <div class="row-flex" style="margin-bottom:10px;">
-            <input type="text" id="inputNoPemenang" inputmode="numeric" maxlength="4" oninput="handlePemenangNomorInput()" placeholder="Ketik Nomor Undian (misal: 0007 atau 7)" style="flex:1;">
-            <button type="button" class="btn btn-amber" onclick="cariNomorPemenang()">Cari Nomor</button>
-            <button type="button" id="btnResetPemenangCari" class="btn hidden" style="background:#e2e8f0;color:#1e293b;" onclick="resetPencarianPemenang()">Reset</button>
-          </div>
-          <div class="row-flex" style="justify-content:flex-start;">
-            <button type="button" id="btnBukaKonfirmasiPemenang" class="btn btn-green" onclick="bukaKonfirmasiHadiah()">Simpan Nomor Pemenang</button>
-          </div>
-          <div id="hasilCariPemenang" style="margin-top:10px;font-size:13px;"></div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <input type="text" id="inputNoPemenang" maxlength="4" placeholder="No Undian (misal 0001)" style="max-width:200px;">
+          <button type="button" class="btn btn-green" onclick="simpanPemenang()">Simpan Pemenang</button>
         </div>
-
-        <div id="daftarPemenangSection">
-          <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
-            <span style="font-size:12px;font-weight:700;">Total Pemenang Tercatat: <span id="totalPemenang">0</span></span>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>No Undian</th>
-                  <th>Nama Pemenang</th>
-                  <th>Satker</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="tabelPemenangBody"></tbody>
-            </table>
-          </div>
-        </div>
+        <div class="table-wrap"><table><thead><tr><th>No</th><th>Nama</th><th>Satker</th><th>Aksi</th></tr></thead><tbody id="tabelPemenangBody"></tbody></table></div>
       </div>
-
       <div id="tabJadwal" class="hidden">
         <div class="grid-2 form-group">
-          <div>
-            <label>Tanggal & Jam Buka</label>
-            <input type="datetime-local" id="admBuka">
-          </div>
-          <div>
-            <label>Tanggal & Jam Tutup</label>
-            <input type="datetime-local" id="admTutup">
-          </div>
+          <div><label>Buka</label><input type="datetime-local" id="admBuka"></div>
+          <div><label>Tutup</label><input type="datetime-local" id="admTutup"></div>
         </div>
-
         <div class="grid-3 form-group">
-          <div>
-            <label>Latitude Lokasi</label>
-            <input type="text" id="admLat">
-          </div>
-          <div>
-            <label>Longitude Lokasi</label>
-            <input type="text" id="admLng">
-          </div>
-          <div>
-            <label>Radius Maksimal (Meter)</label>
-            <input type="number" id="admRadius">
-          </div>
+          <div><label>Lat</label><input type="text" id="admLat"></div>
+          <div><label>Lng</label><input type="text" id="admLng"></div>
+          <div><label>Radius (m)</label><input type="number" id="admRadius"></div>
         </div>
-
-        <div class="form-group">
-          <button type="button" class="btn btn-blue" onclick="ambilKoordinatSekarangAdmin()">Gunakan Koordinat Perangkat Ini</button>
-        </div>
-
         <button type="button" class="btn btn-primary" onclick="simpanSettingAdmin()">Simpan Pengaturan</button>
       </div>
     </div>
 
-    <div id="reportPanel" class="card hidden">
-      <div class="row-flex" style="justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:16px;">Halaman Laporan Resmi</h2>
-        <button type="button" class="btn" style="background:#e2e8f0;" onclick="tutupHalamanLaporan()">Kembali ke Admin</button>
-      </div>
-
-      <div class="report-toolbar">
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div>
-            <label for="jenisLaporanSelect">Pilih Jenis Laporan</label>
-            <select id="jenisLaporanSelect" onchange="renderLaporanPreview()">
-              <option value="PESERTA">1. Laporan Keseluruhan Peserta yang Hadir</option>
-              <option value="PEMENANG">2. Laporan Para Pemenang Undian</option>
-            </select>
-          </div>
-          <div>
-            <label>Aksi Berkas Laporan</label>
-            <div class="row-flex">
-              <button type="button" class="btn btn-pdf" style="padding:9px 12px;font-size:12px;" onclick="simpanLaporanPdf()">Simpan PDF</button>
-              <button type="button" class="btn btn-wa" style="padding:9px 12px;font-size:12px;" onclick="kirimLaporanPdfViaWhatsApp()">WhatsApp</button>
-            </div>
-          </div>
-        </div>
-        <div id="reportStatusHint" class="muted">Klik "Simpan PDF" untuk mengunduh/mencetak file PDF, atau klik "WhatsApp" untuk mengunduh file PDF lalu membuka WhatsApp.</div>
-      </div>
-
-      <div class="report-kop">
-        <div class="report-kop-1">REKAPITULASI KEHADIRAN UPACARA HARI AMAL BAKTI KEMENTERIAN AGAMA REPUBLIK INDONESIA KE 81</div>
-        <div class="report-kop-2">KANTOR KEMENTERIAN AGAMA KABUPATEN MUSI RAWAS • TAHUN 2027</div>
-        <div class="report-kop-sub">Jalan Lintas Sumatera KM. 19 Komplek Perkantoran Pemkab Musi Rawas Agropolitan Centre, Muara Beliti - Musi Rawas</div>
-      </div>
-
-      <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;font-size:12px;">
-        <div><strong>Jenis:</strong> <span id="reportJudulJenis">Laporan Keseluruhan Peserta yang Hadir</span></div>
-        <div><strong>Jumlah Data:</strong> <span id="reportJumlahData">0</span></div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead id="reportTableHead"></thead>
-          <tbody id="reportTableBody"></tbody>
-        </table>
-      </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Cek Hasil Absensi (<span id="publicTotalCount">0</span>)</h3>
+      <input type="text" id="filterAttendeeInput" oninput="renderPublicAttendees()" placeholder="Ketik minimal 2 huruf nama/NIP/satker...">
+      <div id="attendeeListContainer" style="margin-top:10px;"></div>
     </div>
-
-    <div id="publicRekapBox" class="card">
-      <div class="attendee-header">
-        <h2 class="attendee-title">SILAHKAN CEK HASIL ABSENSI ANDA DISINI 😊</h2>
-        <span class="count-pill">Total Hadir: <span id="publicTotalCount">0</span> Peserta</span>
-      </div>
-
-      <div class="form-group" style="margin-bottom:0;">
-        <input type="text" id="filterAttendeeInput" oninput="renderPublicAttendees()" placeholder="Ketik Nama, NIP, atau Satuan Kerja untuk memunculkan data & barcode...">
-      </div>
-
-      <div id="attendeeIdleHint" class="attendee-hint" style="margin-top:10px;">
-        Masukkan minimal 2 karakter <strong>Nama</strong>, <strong>NIP</strong>, atau <strong>Satuan Kerja</strong> untuk menampilkan rincian dan barcode peserta.
-      </div>
-
-      <div id="attendeeListContainer" class="attendee-list hidden"></div>
-      <p id="attendeeEmptyText" class="muted hidden" style="text-align:center;margin:12px 0 0;">Data peserta tidak ditemukan untuk kata kunci tersebut.</p>
-    </div>
-
   </main>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycby-BGvXRdODvGvYP-3mTrgpoiN8X27ncIvbBmrnjKgNBbDWo5XlZVybBpWgDILaavdl/exec";
-    const LOGO_FILE_ID = "1qHOhhWlKBqi388_lLuvWufMblK6_y42m";
-    const LOGO_CANDIDATES = [
-      "https://lh3.googleusercontent.com/d/" + LOGO_FILE_ID,
-      "https://drive.google.com/uc?export=view&id=" + LOGO_FILE_ID,
-      "https://drive.google.com/thumbnail?id=" + LOGO_FILE_ID + "&sz=w800"
-    ];
-    const PDF_KOP_LINE_1 = "REKAPITULASI KEHADIRAN UPACARA HARI AMAL BAKTI KEMENTERIAN AGAMA REPUBLIK INDONESIA KE 81";
-    const PDF_KOP_LINE_2 = "KANTOR KEMENTERIAN AGAMA KABUPATEN MUSI RAWAS";
-    const PDF_KOP_LINE_3 = "TAHUN 2027";
-    const PDF_ADDR_LINE_1 = "Jalan Lintas Sumatera KM. 19 Komplek Perkantoran Pemkab Musi Rawas Agropolitan Centre";
-    const PDF_ADDR_LINE_2 = "Muara Beliti - Musi Rawas";
+    // GANTI DENGAN URL /exec HASIL DEPLOY GOOGLE APPS SCRIPT
+    const EXEC_URL = "https://script.google.com/macros/s/AKfycbw5c6fV7m-xRCwt58GijnpbUGi3b-XI25HNwdxDA985b7UA-O6Z8Zf3xxTEx5xYwrIO/exec";
 
     let appConfig = { statusAbsen: "BUKA", lat: -3.190374, lng: 102.933042, radius: 500 };
     let publicRekapCache = [];
-    let dataPemenangCache = [];
-    let userLat = null;
-    let userLng = null;
-    let jarakMeter = null;
-    let dataRekapCache = [];
-    let matchedWinnerParticipant = null;
-    let pendingWinnerPayload = null;
-    let pendingDeleteWinnerNo = null;
-    let lastBuktiAbsen = null;
-    let gpsWatchId = null;
-    let adminPasswordSession = "";
+    let adminPassSession = "";
+    let userLat = null, userLng = null, jarakMeter = null;
 
-    async function callApi(action, payload) {
-      const res = await fetch(API_URL, {
+    async function callExec(action, payload) {
+      const res = await fetch(EXEC_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          payload: payload || {},
-          adminPassword: adminPasswordSession || undefined
-        })
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, payload: payload || {}, adminPassword: adminPassSession || undefined })
       });
-      const json = await res.json().catch(() => null);
-      if (!res.ok || !json) {
-        throw new Error((json && json.message) || ("HTTP Error " + res.status));
-      }
-      return json;
+      return await res.json();
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    function showLoading(t) { document.getElementById("loadingText").innerText = t || "Memproses..."; document.getElementById("loadingOverlay").classList.remove("hidden"); }
+    function hideLoading() { document.getElementById("loadingOverlay").classList.add("hidden"); }
+    function pad4(v) { let s = String(v || "0"); while (s.length < 4) s = "0" + s; return s; }
 
-    function formatWaktuWibClient(val) {
-      let str = String(val || "-").trim();
-      if (!str || str === "-") return "-";
-      str = str.replace(/\s*GMT[+-]\d+.*$/i, "").trim();
-      if (/\bWIB$/i.test(str)) return str.replace(/\s+WIB$/i, " WIB");
-      return str + " WIB";
-    }
-
-    function normalizeClientText(val) {
-      return String(val || "").replace(/\s+/g, " ").trim().toUpperCase();
-    }
-
-    function pad4Client(val) {
-      let s = String(val || "0");
-      while (s.length < 4) s = "0" + s;
-      return s;
-    }
-
-    function formatSatkerLabel(satker, detail) {
-      const s = String(satker || "-").trim() || "-";
-      const d = String(detail || "-").trim();
-      if (d && d !== "-" && d.toUpperCase() !== s.toUpperCase()) return s + " (" + d + ")";
-      return s;
-    }
-
-    function buildAttendeeCardElement(item, canvasId, extraActionHtml) {
-      const satkerTampil = formatSatkerLabel(item.satker, item.detail);
-      const waktuTampil = formatWaktuWibClient(item.waktu);
-      const card = document.createElement("div");
-      card.className = "attendee-card";
-      card.innerHTML =
-        "<div>" +
-          "<div class='attendee-top'><span class='attendee-no'>NO. " + escapeHtml(item.no) + "</span></div>" +
-          "<div class='attendee-detail'>" +
-            "<div class='attendee-line'><strong>NAMA:</strong> " + escapeHtml(item.nama || "-") + "</div>" +
-            "<div class='attendee-line'><strong>NIP:</strong> " + escapeHtml(item.nip && item.nip !== "-" ? item.nip : "-") + "</div>" +
-            "<div class='attendee-line'><strong>SATUAN KERJA:</strong> " + escapeHtml(satkerTampil) + "</div>" +
-            "<div class='attendee-line'><strong>KECAMATAN:</strong> " + escapeHtml(item.kecamatan || "-") + "</div>" +
-            "<div class='attendee-line'><strong>WAKTU ABSEN:</strong> " + escapeHtml(waktuTampil) + "</div>" +
-          "</div>" +
-        "</div>" +
-        "<div>" +
-          "<div class='attendee-barcode-wrap'>" +
-            "<canvas id='" + canvasId + "'></canvas>" +
-            "<div class='muted' style='margin-top:4px;'>QR Code: " + escapeHtml(item.no) + "</div>" +
-          "</div>" +
-          (extraActionHtml || "") +
-        "</div>";
-      return card;
-    }
-
-    function clearFieldError(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove("field-error");
-    }
-
-    function clearAllValidationErrors() {
-      const alertBox = document.getElementById("validationAlertBox");
-      const alertList = document.getElementById("validationAlertList");
-      if (alertBox) alertBox.classList.add("hidden");
-      if (alertList) alertList.innerHTML = "";
-      ["satker", "jenisMadrasah", "unsurUndangan", "status", "kecamatan", "nama", "nip"].forEach(clearFieldError);
-    }
-
-    function showAppAlert(message) {
-      document.getElementById("infoAlertMessage").innerText = message || "";
-      document.getElementById("infoAlertModal").classList.remove("hidden");
-    }
-
-    function closeInfoAlertModal() {
-      document.getElementById("infoAlertModal").classList.add("hidden");
-    }
-
-    function showAppConfirm(message, noFmt) {
-      pendingDeleteWinnerNo = noFmt;
-      document.getElementById("confirmDeleteWinnerMessage").innerText = message || "";
-      document.getElementById("confirmDeleteWinnerModal").classList.remove("hidden");
-    }
-
-    function closeConfirmDeleteWinnerModal() {
-      pendingDeleteWinnerNo = null;
-      document.getElementById("confirmDeleteWinnerModal").classList.add("hidden");
-    }
-
-    function showValidationErrors(errors) {
-      const alertBox = document.getElementById("validationAlertBox");
-      const alertList = document.getElementById("validationAlertList");
-      alertList.innerHTML = "";
-      errors.forEach((item) => {
-        if (item.fieldId) {
-          const fieldEl = document.getElementById(item.fieldId);
-          if (fieldEl) fieldEl.classList.add("field-error");
-        }
-        const li = document.createElement("li");
-        li.textContent = item.message;
-        alertList.appendChild(li);
-      });
-      alertBox.classList.remove("hidden");
-      alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
-      showAppAlert("Penyimpanan ditolak:\n- " + errors.map((e) => e.message).join("\n- "));
-    }
-
-    function showLoading(pesan) {
-      document.getElementById("loadingText").innerText = pesan || "Memproses data...";
-      document.getElementById("loadingOverlay").classList.remove("hidden");
-    }
-
-    function hideLoading() {
-      document.getElementById("loadingOverlay").classList.add("hidden");
-    }
-
-    function showSaveSuccessModal(msg) {
-      document.getElementById("saveSuccessMessage").innerText = msg || "Pengaturan jadwal dan koordinat berhasil disimpan!";
-      document.getElementById("saveSuccessModal").classList.remove("hidden");
-    }
-
-    function closeSaveSuccessModal() {
-      document.getElementById("saveSuccessModal").classList.add("hidden");
-    }
-
-    function initFrontLogo() {
-      const img = document.getElementById("frontLogoImg");
-      const fallbackBadge = document.getElementById("logoFallbackBadge");
-      let idx = 0;
-      function tryLoad(i) {
-        if (i >= LOGO_CANDIDATES.length) {
-          img.classList.add("hidden");
-          fallbackBadge.classList.remove("hidden");
-          return;
-        }
-        img.onload = () => {
-          img.classList.remove("hidden");
-          fallbackBadge.classList.add("hidden");
-        };
-        img.onerror = () => tryLoad(i + 1);
-        img.src = LOGO_CANDIDATES[i];
-      }
-      tryLoad(idx);
-    }
-
-    function buildFallbackQrMatrix(text) {
-      const size = 21;
-      const mat = Array.from({ length: size }, () => Array(size).fill(false));
-      function drawFinder(topR, leftC) {
-        for (let dr = -1; dr <= 7; dr++) {
-          for (let dc = -1; dc <= 7; dc++) {
-            const rr = topR + dr, cc = leftC + dc;
-            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            const onBorder = (dr === 0 || dr === 6) && dc >= 0 && dc <= 6;
-            const onSide = (dc === 0 || dc === 6) && dr >= 0 && dr <= 6;
-            const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
-            mat[rr][cc] = onBorder || onSide || inCenter;
-          }
-        }
-      }
-      drawFinder(0, 0); drawFinder(0, 14); drawFinder(14, 0);
-      for (let i = 8; i < 13; i++) { mat[6][i] = i % 2 === 0; mat[i][6] = i % 2 === 0; }
-      mat[13][8] = true;
-      const bytes = Array.from(String(text || "0000")).map((ch) => ch.charCodeAt(0) & 0xff);
-      const bits = [0, 1, 0, 0];
-      const len = Math.min(bytes.length, 15);
-      for (let b = 7; b >= 0; b--) bits.push((len >> b) & 1);
-      for (let idx = 0; idx < len; idx++) for (let bit = 7; bit >= 0; bit--) bits.push((bytes[idx] >> bit) & 1);
-      const padPattern = [236, 17];
-      let padIdx = 0;
-      while (bits.length < 152) {
-        const pv = padPattern[padIdx % 2];
-        for (let pBit = 7; pBit >= 0 && bits.length < 152; pBit--) bits.push((pv >> pBit) & 1);
-        padIdx++;
-      }
-      let ptr = 0, upward = true;
-      for (let col = size - 1; col >= 1; col -= 2) {
-        if (col === 6) col = 5;
-        const rows = upward ? Array.from({ length: size }, (_, y) => size - 1 - y) : Array.from({ length: size }, (_, y) => y);
-        for (const rPos of rows) {
-          for (let cOff = 0; cOff <= 1; cOff++) {
-            const cPos = col - cOff;
-            const isReserved = (rPos < 9 && cPos < 9) || (rPos < 9 && cPos >= 13) || (rPos >= 13 && cPos < 9) || rPos === 6 || cPos === 6;
-            if (!isReserved) {
-              const bitVal = bits[ptr % bits.length] === 1;
-              mat[rPos][cPos] = ((rPos + cPos) % 2 === 0) ? !bitVal : bitVal;
-              ptr++;
-            }
-          }
-        }
-        upward = !upward;
-      }
-      return { getModuleCount: () => size, isDark: (r, c) => Boolean(mat[r] && mat[r][c]) };
-    }
-
-    function drawBarcodeToCanvas(canvas, text, targetSize) {
-      if (!canvas) return;
-      const clean = String(text || "0000").trim() || "0000";
-      let qrObj = null;
-      if (typeof qrcode === "function") {
-        try { qrObj = qrcode(0, "M"); qrObj.addData(clean); qrObj.make(); } catch (e) { qrObj = null; }
-      }
-      if (!qrObj) qrObj = buildFallbackQrMatrix(clean);
-      const count = qrObj.getModuleCount();
-      const quietZone = 3;
-      const totalModules = count + quietZone * 2;
-      const cellSize = Math.max(2, Math.floor((targetSize || 140) / totalModules));
-      const actualSize = cellSize * totalModules;
-      canvas.width = actualSize;
-      canvas.height = actualSize;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, actualSize, actualSize);
-      ctx.fillStyle = "#064e3b";
-      for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-          if (qrObj.isDark(r, c)) ctx.fillRect((c + quietZone) * cellSize, (r + quietZone) * cellSize, cellSize, cellSize);
-        }
-      }
-    }
-
-    function unduhGambarBuktiAbsen(isAuto) {
-      if (!lastBuktiAbsen) return;
-      const buktiCanvas = document.createElement("canvas");
-      buktiCanvas.width = 720; buktiCanvas.height = 920;
-      const ctx = buktiCanvas.getContext("2d");
-      ctx.fillStyle = "#ecfdf5"; ctx.fillRect(0, 0, 720, 920);
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(36, 36, 648, 848);
-      ctx.strokeStyle = "#10b981"; ctx.lineWidth = 4; ctx.strokeRect(36, 36, 648, 848);
-      ctx.fillStyle = "#047857"; ctx.fillRect(36, 36, 648, 110);
-      ctx.fillStyle = "#fde047"; ctx.font = "bold 24px Arial, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("BUKTI ABSENSI UPACARA HAB KE 81", 360, 82);
-      ctx.font = "15px Arial, sans-serif"; ctx.fillStyle = "#d1fae5";
-      ctx.fillText("Kantor Kementerian Agama Kabupaten Musi Rawas", 360, 116);
-      ctx.fillStyle = "#065f46"; ctx.font = "bold 15px Arial, sans-serif";
-      ctx.fillText("NOMOR URUT / UNDIAN BERHADIAH", 360, 192);
-      ctx.fillStyle = "#047857"; ctx.font = "bold 70px monospace";
-      ctx.fillText(String(lastBuktiAbsen.noUrut || "0000"), 360, 268);
-      const srcBarcode = document.getElementById("barcodeCanvas");
-      if (srcBarcode && srcBarcode.width > 0) {
-        const qrBoxSize = 180;
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(262, 286, 196, 196);
-        ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2; ctx.strokeRect(262, 286, 196, 196);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(srcBarcode, 270, 294, qrBoxSize, qrBoxSize);
-      }
-      const rows = [
-        ["NAMA", lastBuktiAbsen.nama || "-"],
-        ["NIP", lastBuktiAbsen.nip || "-"],
-        ["SATUAN KERJA", formatSatkerLabel(lastBuktiAbsen.satker, lastBuktiAbsen.detail)],
-        ["KECAMATAN", lastBuktiAbsen.kecamatan || "-"],
-        ["WAKTU ABSEN", formatWaktuWibClient(lastBuktiAbsen.waktu)]
-      ];
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(80, 505, 560, 265);
-      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5; ctx.strokeRect(80, 505, 560, 265);
-      ctx.textAlign = "left";
-      rows.forEach((r, idx) => {
-        const y = 548 + idx * 48;
-        ctx.fillStyle = "#334155"; ctx.font = "bold 17px Arial, sans-serif"; ctx.fillText(r[0] + ":", 104, y);
-        ctx.fillStyle = "#0f172a"; ctx.font = "17px Arial, sans-serif";
-        const valText = String(r[1]).length > 34 ? String(r[1]).slice(0, 34) + "..." : String(r[1]);
-        ctx.fillText(valText, 255, y);
-      });
-      ctx.fillStyle = "#64748b"; ctx.font = "14px Arial, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("Scan kotak titik-titik atau simpan gambar ini sebagai bukti kehadiran.", 360, 825);
-      try {
-        const link = document.createElement("a");
-        const cleanName = String(lastBuktiAbsen.nama || "PESERTA").replace(/[^a-zA-Z0-9_-]/g, "_");
-        link.download = "Bukti_Absen_" + String(lastBuktiAbsen.noUrut || "0000") + "_" + cleanName + ".png";
-        link.href = buktiCanvas.toDataURL("image/png");
-        document.body.appendChild(link); link.click(); document.body.removeChild(link);
-      } catch (err) {
-        if (!isAuto) showAppAlert("Gagal mengunduh gambar otomatis. Silakan screenshot layar ini.");
-      }
-    }
-
-    function renderPublicAttendees() {
-      const container = document.getElementById("attendeeListContainer");
-      const idleHint = document.getElementById("attendeeIdleHint");
-      const emptyText = document.getElementById("attendeeEmptyText");
-      const keyword = String(document.getElementById("filterAttendeeInput").value || "").trim().toLowerCase();
-      document.getElementById("publicTotalCount").innerText = publicRekapCache.length;
-      container.innerHTML = "";
-      if (keyword.length < 2) {
-        container.classList.add("hidden"); emptyText.classList.add("hidden"); idleHint.classList.remove("hidden");
-        return;
-      }
-      idleHint.classList.add("hidden");
-      const filtered = publicRekapCache.filter((item) => {
-        const satkerGabungan = formatSatkerLabel(item.satker, item.detail).toLowerCase();
-        return String(item.nama || "").toLowerCase().includes(keyword) ||
-               String(item.nip || "").toLowerCase().includes(keyword) ||
-               satkerGabungan.includes(keyword) ||
-               String(item.satker || "").toLowerCase().includes(keyword) ||
-               String(item.detail || "").toLowerCase().includes(keyword);
-      });
-      if (!filtered.length) {
-        container.classList.add("hidden"); emptyText.classList.remove("hidden");
-        return;
-      }
-      emptyText.classList.add("hidden"); container.classList.remove("hidden");
-      filtered.forEach((item, idx) => {
-        const canvasId = "bc_item_" + idx + "_" + String(item.no).replace(/\W/g, "");
-        container.appendChild(buildAttendeeCardElement(item, canvasId, ""));
-        drawBarcodeToCanvas(document.getElementById(canvasId), item.no, 126);
-      });
-    }
-
-    function updateGpsUi(pos) {
-      const gpsText = document.getElementById("gpsText");
-      const gpsBox = document.getElementById("gpsStatus");
-      userLat = pos.coords.latitude;
-      userLng = pos.coords.longitude;
-      jarakMeter = Math.round(hitungJarak(userLat, userLng, appConfig.lat, appConfig.lng));
-      if (jarakMeter <= appConfig.radius) {
-        gpsBox.className = "gps-box gps-ok";
-        gpsText.innerText = "Lokasi Valid (" + jarakMeter + " m / maks " + appConfig.radius + " m)";
-      } else {
-        gpsBox.className = "gps-box gps-warn";
-        gpsText.innerText = "Di luar radius (" + jarakMeter + " m / maks " + appConfig.radius + " m)";
-      }
+    function hitungJarak(lat1, lon1, lat2, lon2) {
+      const R = 6371e3, p1 = lat1*Math.PI/180, p2 = lat2*Math.PI/180, dp = (lat2-lat1)*Math.PI/180, dl = (lon2-lon1)*Math.PI/180;
+      const a = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     function startAutoGps() {
-      const gpsText = document.getElementById("gpsText");
-      const gpsBox = document.getElementById("gpsStatus");
-      if (!navigator.geolocation) {
-        gpsBox.className = "gps-box gps-warn"; gpsText.innerText = "Browser tidak mendukung GPS.";
-        return;
-      }
-      gpsBox.className = "gps-box"; gpsText.innerText = "Mendeteksi titik koordinat GPS otomatis...";
-      navigator.geolocation.getCurrentPosition(
-        updateGpsUi,
-        () => { gpsBox.className = "gps-box gps-warn"; gpsText.innerText = "Lokasi belum terbaca. Izinkan akses GPS/Lokasi pada perangkat."; },
-        { enableHighAccuracy: false, timeout: 8000, maximumAge: 30000 }
-      );
-      if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
-      gpsWatchId = navigator.geolocation.watchPosition(updateGpsUi, () => {}, { enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 });
-    }
-
-    async function syncInitialFromServer() {
-      try {
-        const cfg = await callApi("getConfig");
-        if (cfg && typeof cfg === "object") {
-          appConfig = cfg;
-          const closedBox = document.getElementById("closedBox");
-          const formContainer = document.getElementById("formContainer");
-          if (appConfig.statusAbsen && appConfig.statusAbsen !== "BUKA") {
-            formContainer.classList.add("hidden");
-            closedBox.classList.remove("hidden");
-            document.getElementById("closedMessage").innerText = appConfig.pesanStatus || "Absensi tidak tersedia.";
-          } else {
-            closedBox.classList.add("hidden");
-            formContainer.classList.remove("hidden");
-            startAutoGps();
-          }
-        }
-        const list = await callApi("getPublicAbsensiList");
-        if (Array.isArray(list)) {
-          publicRekapCache = list;
-          renderPublicAttendees();
-        }
-      } catch (e) {
-        console.warn("Sync awal gagal:", e.message);
-      }
-    }
-
-    function initApp() {
-      initFrontLogo();
-      renderPublicAttendees();
-      startAutoGps();
-      syncInitialFromServer();
-    }
-
-    function updateNipCounter(val) { document.getElementById("nipCounter").innerText = String(val || "").length + "/18"; }
-    function handleNipInput(el) {
-      const digitsOnly = el.value.replace(/\D/g, "").slice(0, 18);
-      if (el.value !== digitsOnly) el.value = digitsOnly;
-      updateNipCounter(digitsOnly);
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        userLat = pos.coords.latitude; userLng = pos.coords.longitude;
+        jarakMeter = Math.round(hitungJarak(userLat, userLng, appConfig.lat, appConfig.lng));
+        const box = document.getElementById("gpsStatus"), txt = document.getElementById("gpsText");
+        if (jarakMeter <= appConfig.radius) { box.className = "gps-box gps-ok"; txt.innerText = `Lokasi Valid (${jarakMeter} m / maks ${appConfig.radius} m)`; }
+        else { box.className = "gps-box gps-warn"; txt.innerText = `Di luar radius (${jarakMeter} m / maks ${appConfig.radius} m)`; }
+      }, () => { document.getElementById("gpsText").innerText = "Izinkan GPS/Lokasi."; });
     }
 
     function handleSatkerChange() {
-      const satker = document.getElementById("satker").value;
-      const jenisMadrasah = document.getElementById("jenisMadrasah");
-      const boxUndangan = document.getElementById("boxUndangan");
-      const unsurUndangan = document.getElementById("unsurUndangan");
-      const status = document.getElementById("status");
-      const kecamatan = document.getElementById("kecamatan");
-      const nip = document.getElementById("nip");
-      jenisMadrasah.value = ""; jenisMadrasah.disabled = true; jenisMadrasah.classList.add("disabled-field"); clearFieldError("jenisMadrasah");
-      boxUndangan.classList.add("hidden"); unsurUndangan.value = ""; clearFieldError("unsurUndangan");
-      status.disabled = false; status.classList.remove("disabled-field");
-      kecamatan.disabled = false; kecamatan.classList.remove("disabled-field");
-      if (satker === "MADRASAH") {
-        jenisMadrasah.disabled = false; jenisMadrasah.classList.remove("disabled-field");
-      } else if (satker === "INTERNAL KEMENAG") {
-        kecamatan.value = ""; kecamatan.disabled = true; kecamatan.classList.add("disabled-field"); clearFieldError("kecamatan");
-      } else if (satker === "UNDANGAN") {
-        boxUndangan.classList.remove("hidden");
-        status.value = ""; status.disabled = true; status.classList.add("disabled-field"); clearFieldError("status");
-        kecamatan.value = ""; kecamatan.disabled = true; kecamatan.classList.add("disabled-field"); clearFieldError("kecamatan");
-        nip.value = ""; nip.disabled = true; nip.classList.add("disabled-field"); clearFieldError("nip");
-        updateNipCounter("");
-      }
+      const s = document.getElementById("satker").value, jm = document.getElementById("jenisMadrasah"), bu = document.getElementById("boxUndangan"), st = document.getElementById("status"), kc = document.getElementById("kecamatan"), nip = document.getElementById("nip");
+      jm.disabled = true; jm.classList.add("disabled-field"); bu.classList.add("hidden"); st.disabled = false; st.classList.remove("disabled-field"); kc.disabled = false; kc.classList.remove("disabled-field");
+      if (s === "MADRASAH") { jm.disabled = false; jm.classList.remove("disabled-field"); }
+      else if (s === "INTERNAL KEMENAG") { kc.value = ""; kc.disabled = true; kc.classList.add("disabled-field"); }
+      else if (s === "UNDANGAN") { bu.classList.remove("hidden"); st.value = ""; st.disabled = true; kc.value = ""; kc.disabled = true; nip.value = ""; nip.disabled = true; }
     }
 
     function handleStatusChange() {
-      const status = document.getElementById("status").value;
       const nip = document.getElementById("nip");
-      if (status === "ASN") {
-        nip.disabled = false; nip.classList.remove("disabled-field"); handleNipInput(nip);
-      } else {
-        nip.value = ""; nip.disabled = true; nip.classList.add("disabled-field"); clearFieldError("nip"); updateNipCounter("");
-      }
+      const isAsn = document.getElementById("status").value === "ASN";
+      nip.disabled = !isAsn; nip.classList.toggle("disabled-field", !isAsn);
+      if (!isAsn) nip.value = "";
     }
 
-    function cekLokasi() { startAutoGps(); }
-
-    function hitungJarak(lat1, lon1, lat2, lon2) {
-      const R = 6371e3;
-      const p1 = (lat1 * Math.PI) / 180, p2 = (lat2 * Math.PI) / 180;
-      const dp = ((lat2 - lat1) * Math.PI) / 180, dl = ((lon2 - lon1) * Math.PI) / 180;
-      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
-      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-    }
-
-    function resetFormUntukAbsenLagi() {
-      document.getElementById("absenForm").reset();
-      clearAllValidationErrors();
-      lastBuktiAbsen = null;
-      handleSatkerChange();
-      updateNipCounter("");
-      const btn = document.getElementById("btnSimpan");
-      btn.disabled = false; btn.innerText = "SIMPAN ABSENSI";
-      document.getElementById("resultBox").classList.add("hidden");
-      document.getElementById("formContainer").classList.remove("hidden");
-    }
-
-    function isDuplicateInCache(satkerNorm, namaNorm) {
-      if (!satkerNorm || !namaNorm) return null;
-      return publicRekapCache.find((row) => normalizeClientText(row.satker) === satkerNorm && normalizeClientText(row.nama) === namaNorm) || null;
+    function drawQr(canvas, text) {
+      const qr = qrcode(0, "M"); qr.addData(String(text || "0000")); qr.make();
+      const c = qr.getModuleCount(), cell = 5, w = c * cell;
+      canvas.width = w; canvas.height = w;
+      const ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, w); ctx.fillStyle = "#064e3b";
+      for (let r = 0; r < c; r++) for (let col = 0; col < c; col++) if (qr.isDark(r, col)) ctx.fillRect(col*cell, r*cell, cell, cell);
     }
 
     async function submitForm(e) {
       e.preventDefault();
-      clearAllValidationErrors();
-      const satker = normalizeClientText(document.getElementById("satker").value);
-      const jenisMadrasah = document.getElementById("jenisMadrasah").value.trim();
-      const unsurUndangan = document.getElementById("unsurUndangan").value.trim();
-      const status = document.getElementById("status").value.trim();
-      const kecamatan = satker === "INTERNAL KEMENAG" ? "" : document.getElementById("kecamatan").value.trim();
-      const nama = normalizeClientText(document.getElementById("nama").value);
-      const nipVal = document.getElementById("nip").value.replace(/\D/g, "");
-      const errors = [];
-      if (!satker) errors.push({ fieldId: "satker", message: "Satuan Kerja belum dipilih." });
-      if (satker === "MADRASAH" && !jenisMadrasah) errors.push({ fieldId: "jenisMadrasah", message: "Kategori Madrasah belum dipilih." });
-      if (satker === "UNDANGAN" && !unsurUndangan) errors.push({ fieldId: "unsurUndangan", message: "Unsur Undangan belum dipilih." });
-      if (satker !== "UNDANGAN") {
-        if (!status) errors.push({ fieldId: "status", message: "Status belum dipilih." });
-        if (satker !== "INTERNAL KEMENAG" && !kecamatan) errors.push({ fieldId: "kecamatan", message: "Kecamatan belum dipilih." });
-        if (status === "ASN" && !/^\d{18}$/.test(nipVal)) errors.push({ fieldId: "nip", message: "NIP wajib diisi 18 digit angka untuk status ASN." });
-      }
-      if (!nama) errors.push({ fieldId: "nama", message: "Nama Lengkap belum diisi." });
-      if (satker && nama) {
-        const dup = isDuplicateInCache(satker, nama);
-        if (dup) errors.push({ fieldId: "nama", message: `Nama "${nama}" sudah terdaftar di Satuan Kerja "${satker}" (No. Urut ${dup.no}).` });
-      }
-      if (userLat === null || userLng === null) errors.push({ message: "Lokasi GPS belum terbaca. Aktifkan lokasi lalu klik Refresh GPS." });
-      else if (jarakMeter > appConfig.radius) errors.push({ message: `Posisi di luar radius lokasi (${jarakMeter} m / maks ${appConfig.radius} m).` });
-      if (errors.length > 0) { showValidationErrors(errors); return; }
-
-      const btn = document.getElementById("btnSimpan");
-      btn.disabled = true; btn.innerText = "Menyimpan...";
-      showLoading("Menyimpan data absensi...");
-      try {
-        const res = await callApi("simpanAbsensi", {
-          satker, jenisMadrasah, unsurUndangan, status, kecamatan, nama, nip: nipVal,
-          lat: userLat, lng: userLng, jarak: jarakMeter
-        });
-        hideLoading();
-        if (res && res.success) {
-          const waktuBersih = formatWaktuWibClient(res.waktu);
-          document.getElementById("formContainer").classList.add("hidden");
-          document.getElementById("resultBox").classList.remove("hidden");
-          document.getElementById("resNoUrut").innerText = res.noUrut;
-          document.getElementById("resNama").innerText = res.nama;
-          document.getElementById("resNip").innerText = res.nip || "-";
-          document.getElementById("resSatker").innerText = formatSatkerLabel(res.satker, res.detail);
-          document.getElementById("resKecamatan").innerText = res.kecamatan || "-";
-          document.getElementById("resWaktu").innerText = waktuBersih;
-          drawBarcodeToCanvas(document.getElementById("barcodeCanvas"), res.noUrut, 156);
-          lastBuktiAbsen = {
-            noUrut: res.noUrut, nama: res.nama, satker: res.satker, detail: res.detail || "-",
-            status: res.status || "-", kecamatan: res.kecamatan || "-", nip: res.nip || "-", waktu: waktuBersih
-          };
-          unduhGambarBuktiAbsen(true);
-          if (Array.isArray(res.publicRekap)) { publicRekapCache = res.publicRekap; renderPublicAttendees(); }
-        } else {
-          const errMsg = (res && res.message) || "Gagal menyimpan.";
-          if (res && res.isDuplicate) showValidationErrors([{ fieldId: "nama", message: errMsg }]);
-          else showAppAlert(errMsg);
-          btn.disabled = false; btn.innerText = "SIMPAN ABSENSI";
-        }
-      } catch (err) {
-        hideLoading();
-        showAppAlert("Error: " + (err && err.message ? err.message : err));
-        btn.disabled = false; btn.innerText = "SIMPAN ABSENSI";
-      }
+      if (userLat === null) return alert("GPS belum terbaca.");
+      if (jarakMeter > appConfig.radius) return alert("Di luar radius lokasi.");
+      showLoading("Menyimpan absensi...");
+      const res = await callExec("simpanAbsensi", {
+        satker: document.getElementById("satker").value,
+        jenisMadrasah: document.getElementById("jenisMadrasah").value,
+        unsurUndangan: document.getElementById("unsurUndangan").value,
+        status: document.getElementById("status").value,
+        kecamatan: document.getElementById("kecamatan").value,
+        nama: document.getElementById("nama").value,
+        nip: document.getElementById("nip").value,
+        lat: userLat, lng: userLng, jarak: jarakMeter
+      });
+      hideLoading();
+      if (!res.success) return alert(res.message || "Gagal menyimpan.");
+      document.getElementById("formContainer").classList.add("hidden");
+      document.getElementById("resultBox").classList.remove("hidden");
+      document.getElementById("resNoUrut").innerText = res.noUrut;
+      document.getElementById("resNama").innerText = res.nama;
+      document.getElementById("resNip").innerText = res.nip;
+      document.getElementById("resSatker").innerText = res.satker;
+      document.getElementById("resWaktu").innerText = res.waktu;
+      drawQr(document.getElementById("barcodeCanvas"), res.noUrut);
+      if (Array.isArray(res.publicRekap)) { publicRekapCache = res.publicRekap; renderPublicAttendees(); }
     }
 
-    function toggleAdminModal() {
-      const modal = document.getElementById("adminLoginModal");
-      const input = document.getElementById("adminPassInput");
-      input.value = "";
-      modal.classList.remove("hidden");
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function closeAdminLoginModal() {
-      document.getElementById("adminPassInput").value = "";
-      document.getElementById("adminLoginModal").classList.add("hidden");
-    }
+    function resetForm() { document.getElementById("absenForm").reset(); handleSatkerChange(); document.getElementById("resultBox").classList.add("hidden"); document.getElementById("formContainer").classList.remove("hidden"); }
+    function toggleAdminModal() { document.getElementById("adminPassInput").value = ""; document.getElementById("adminLoginModal").classList.remove("hidden"); }
+    function closeAdminLoginModal() { document.getElementById("adminLoginModal").classList.add("hidden"); }
+    function tutupAdmin() { document.getElementById("adminPanel").classList.add("hidden"); document.getElementById("formContainer").classList.remove("hidden"); }
+    function switchTab(id) { ["tabRekap","tabPemenang","tabJadwal"].forEach(t => document.getElementById(t).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); }
 
     async function submitAdminLogin(e) {
       e.preventDefault();
       const pass = document.getElementById("adminPassInput").value;
-      if (!pass) return;
       closeAdminLoginModal();
-      showLoading("Memverifikasi admin...");
-      try {
-        const res = await callApi("loginAdmin", { password: pass });
-        hideLoading();
-        if (res && res.valid) {
-          adminPasswordSession = pass;
-          document.getElementById("formContainer").classList.add("hidden");
-          document.getElementById("closedBox").classList.add("hidden");
-          document.getElementById("resultBox").classList.add("hidden");
-          document.getElementById("reportPanel").classList.add("hidden");
-          document.getElementById("adminPanel").classList.remove("hidden");
-          switchTab("tabRekap");
-          await loadAdminData();
-        } else {
-          showAppAlert("Password Admin salah!");
-        }
-      } catch (err) {
-        hideLoading();
-        showAppAlert("Gagal memverifikasi admin.");
-      }
-    }
-
-    function tutupAdmin() {
-      document.getElementById("adminPanel").classList.add("hidden");
-      document.getElementById("reportPanel").classList.add("hidden");
-      if (appConfig.statusAbsen && appConfig.statusAbsen !== "BUKA") document.getElementById("closedBox").classList.remove("hidden");
-      else document.getElementById("formContainer").classList.remove("hidden");
-    }
-
-    function switchTab(tabId) {
-      ["tabRekap", "tabPemenang", "tabJadwal"].forEach((id) => document.getElementById(id).classList.add("hidden"));
-      document.getElementById(tabId).classList.remove("hidden");
-      ["btnTabRekap", "btnTabPemenang", "btnTabJadwal"].forEach((id) => {
-        const b = document.getElementById(id);
-        if (b) { b.className = "btn"; b.style.background = "#e2e8f0"; b.style.color = "#1e293b"; }
-      });
-      const activeBtnId = tabId === "tabRekap" ? "btnTabRekap" : (tabId === "tabPemenang" ? "btnTabPemenang" : "btnTabJadwal");
-      const activeBtn = document.getElementById(activeBtnId);
-      if (activeBtn) { activeBtn.className = "btn btn-green"; activeBtn.style.background = ""; activeBtn.style.color = "#fff"; }
-    }
-
-    function renderWinnersTable() {
-      document.getElementById("totalPemenang").innerText = dataPemenangCache.length;
-      const tbody = document.getElementById("tabelPemenangBody");
-      tbody.innerHTML = "";
-      if (!dataPemenangCache.length) {
-        tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;color:#64748b;'>Belum ada nomor undian pemenang yang diinput.</td></tr>";
-        return;
-      }
-      dataPemenangCache.forEach((item) => {
-        tbody.innerHTML +=
-          "<tr>" +
-            "<td><strong>" + escapeHtml(item.no) + "</strong></td>" +
-            "<td><strong>" + escapeHtml(item.nama) + "</strong><br><span class='muted'>" + (item.nip && item.nip !== "-" ? "NIP: " + escapeHtml(item.nip) : escapeHtml(item.status || "-")) + "</span></td>" +
-            "<td>" + escapeHtml(formatSatkerLabel(item.satker, item.detail)) + "<br><span class='muted'>" + escapeHtml(item.kecamatan || "-") + "</span></td>" +
-            "<td><button type='button' class='btn btn-danger' onclick=\"hapusPemenang('" + escapeHtml(item.no) + "')\">Hapus</button></td>" +
-          "</tr>";
-      });
-    }
-
-    function findParticipantByNumber(noRaw) {
-      const digits = String(noRaw || "").replace(/\D/g, "");
-      if (!digits) return null;
-      const keyword = pad4Client(digits);
-      const sumber = dataRekapCache.length ? dataRekapCache : publicRekapCache;
-      return sumber.find((p) => pad4Client(p.no) === keyword) || null;
-    }
-
-    function handlePemenangNomorInput() {
-      const el = document.getElementById("inputNoPemenang");
-      const cleaned = el.value.replace(/\D/g, "").slice(0, 4);
-      if (el.value !== cleaned) el.value = cleaned;
-      matchedWinnerParticipant = null;
-      if (!cleaned) resetPencarianPemenang(true);
-    }
-
-    function resetPencarianPemenang(keepInput) {
-      if (!keepInput) document.getElementById("inputNoPemenang").value = "";
-      document.getElementById("hasilCariPemenang").innerHTML = "";
-      document.getElementById("btnResetPemenangCari").classList.add("hidden");
-      document.getElementById("daftarPemenangSection").classList.remove("hidden");
-      matchedWinnerParticipant = null;
-    }
-
-    function cariNomorPemenang() {
-      const raw = String(document.getElementById("inputNoPemenang").value || "").trim();
-      const hasilBox = document.getElementById("hasilCariPemenang");
-      const resetBtn = document.getElementById("btnResetPemenangCari");
-      const daftarSection = document.getElementById("daftarPemenangSection");
-      if (!raw) { resetPencarianPemenang(false); return; }
-      const keyword = pad4Client(raw);
-      const found = findParticipantByNumber(raw);
-      matchedWinnerParticipant = found;
-      resetBtn.classList.remove("hidden");
-      if (!found) {
-        daftarSection.classList.remove("hidden");
-        hasilBox.innerHTML = `<div class='attendee-hint' style='border-color:#fca5a5;background:#fef2f2;color:#991b1b;'>Nomor undian <strong>${escapeHtml(keyword)}</strong> tidak ditemukan pada data peserta hadir.</div>`;
-        return;
-      }
-      daftarSection.classList.add("hidden");
-      hasilBox.innerHTML = "";
-      const grid = document.createElement("div");
-      grid.className = "attendee-list"; grid.style.marginTop = "6px";
-      const canvasId = "bc_pemenang_cari_" + String(found.no).replace(/\W/g, "");
-      const actionHtml = "<div class='row-flex' style='justify-content:center;margin-top:8px;'><button type='button' class='btn btn-green' onclick='bukaKonfirmasiHadiah()'>Konfirmasi Hadiah & Simpan</button></div>";
-      grid.appendChild(buildAttendeeCardElement(found, canvasId, actionHtml));
-      hasilBox.appendChild(grid);
-      drawBarcodeToCanvas(document.getElementById(canvasId), found.no, 126);
-    }
-
-    function toggleConfirmSaveButton() {
-      const chk = document.getElementById("chkHadiahDiterima");
-      const btn = document.getElementById("btnKonfirmasiSimpanPemenang");
-      const checked = Boolean(chk && chk.checked);
-      btn.disabled = !checked;
-      if (checked) btn.classList.remove("disabled-field"); else btn.classList.add("disabled-field");
-    }
-
-    function closeConfirmHandoverModal() {
-      pendingWinnerPayload = null;
-      const chk = document.getElementById("chkHadiahDiterima");
-      if (chk) chk.checked = false;
-      toggleConfirmSaveButton();
-      document.getElementById("confirmHandoverModal").classList.add("hidden");
-    }
-
-    function bukaKonfirmasiHadiah() {
-      const noRaw = String(document.getElementById("inputNoPemenang").value || "").trim();
-      if (!noRaw) { showAppAlert("Masukkan dan cari nomor undian pemenang terlebih dahulu."); return; }
-      const found = findParticipantByNumber(noRaw);
-      if (!found) {
-        cariNomorPemenang();
-        showAppAlert("Nomor undian " + pad4Client(noRaw) + " tidak ditemukan. Pastikan nomor sudah benar dan peserta sudah absen.");
-        return;
-      }
-      matchedWinnerParticipant = found;
-      cariNomorPemenang();
-      pendingWinnerPayload = { noRaw: found.no, hadiahRaw: "" };
-      document.getElementById("confirmNoText").innerText = found.no;
-      document.getElementById("confirmNamaText").innerText = found.nama || "-";
-      const chk = document.getElementById("chkHadiahDiterima");
-      chk.checked = false; toggleConfirmSaveButton();
-      document.getElementById("confirmHandoverModal").classList.remove("hidden");
-    }
-
-    async function eksekusiSimpanPemenang() {
-      const chk = document.getElementById("chkHadiahDiterima");
-      if (!chk || !chk.checked || !pendingWinnerPayload) {
-        showAppAlert("Centang konfirmasi bahwa hadiah sudah diberikan dan diterima terlebih dahulu.");
-        return;
-      }
-      const payload = { ...pendingWinnerPayload };
-      closeConfirmHandoverModal();
-      showLoading("Menyimpan nomor pemenang...");
-      try {
-        const res = await callApi("tambahNomorPemenang", payload);
-        hideLoading();
-        if (res && res.success) {
-          if (Array.isArray(res.pemenang)) { dataPemenangCache = res.pemenang; renderWinnersTable(); }
-          resetPencarianPemenang(false);
-          showAppAlert(res.message || "Nomor pemenang berhasil disimpan.");
-        } else {
-          showAppAlert((res && res.message) || "Gagal menyimpan nomor pemenang.");
-        }
-      } catch (err) {
-        hideLoading();
-        showAppAlert("Terjadi kesalahan saat menyimpan nomor pemenang.");
-      }
-    }
-
-    function hapusPemenang(noFmt) { showAppConfirm("Hapus nomor undian " + noFmt + " dari daftar pemenang?", noFmt); }
-
-    async function eksekusiHapusPemenang() {
-      const noFmt = pendingDeleteWinnerNo;
-      closeConfirmDeleteWinnerModal();
-      if (!noFmt) return;
-      showLoading("Menghapus nomor pemenang...");
-      try {
-        const res = await callApi("hapusNomorPemenang", { noUndianRaw: noFmt });
-        hideLoading();
-        if (res && Array.isArray(res.pemenang)) { dataPemenangCache = res.pemenang; renderWinnersTable(); }
-        showAppAlert((res && res.message) || "Data pemenang berhasil dihapus.");
-      } catch (err) {
-        hideLoading();
-        showAppAlert("Gagal menghapus nomor pemenang.");
-      }
+      showLoading("Verifikasi admin...");
+      const res = await callExec("loginAdmin", { password: pass });
+      hideLoading();
+      if (!res.valid) return alert("Password Admin salah!");
+      adminPassSession = pass;
+      document.getElementById("formContainer").classList.add("hidden");
+      document.getElementById("adminPanel").classList.remove("hidden");
+      await loadAdminData();
     }
 
     async function loadAdminData() {
-      showLoading("Memuat data rekap...");
-      try {
-        const data = await callApi("getAdminData");
-        hideLoading();
-        dataRekapCache = (data && data.rekap) || [];
-        dataPemenangCache = (data && data.pemenang) || [];
-        document.getElementById("totalHadir").innerText = dataRekapCache.length;
-        const tbody = document.getElementById("tabelRekapBody");
-        tbody.innerHTML = "";
-        dataRekapCache.forEach((row) => {
-          tbody.innerHTML +=
-            "<tr>" +
-              "<td><strong>" + escapeHtml(row.no) + "</strong></td>" +
-              "<td>" + escapeHtml(row.nama) + "<br><span class='muted'>" + (row.nip !== "-" ? "NIP: " + escapeHtml(row.nip) : escapeHtml(row.status)) + "</span></td>" +
-              "<td>" + escapeHtml(formatSatkerLabel(row.satker, row.detail)) + "</td>" +
-              "<td>" + escapeHtml(row.kecamatan) + "</td>" +
-            "</tr>";
-        });
-        renderWinnersTable();
-        if (data && data.config) {
-          document.getElementById("admBuka").value = data.config.waktuBuka || "";
-          document.getElementById("admTutup").value = data.config.waktuTutup || "";
-          document.getElementById("admLat").value = data.config.lat || "";
-          document.getElementById("admLng").value = data.config.lng || "";
-          document.getElementById("admRadius").value = data.config.radius || 500;
-        }
-      } catch (err) {
-        hideLoading();
-        showAppAlert("Gagal memuat data admin.");
+      const d = await callExec("getAdminData");
+      document.getElementById("tabelRekapBody").innerHTML = (d.rekap || []).map(x => `<tr><td>${x.no}</td><td>${x.nama}</td><td>${x.satker}</td><td>${x.kecamatan}</td></tr>`).join("");
+      document.getElementById("tabelPemenangBody").innerHTML = (d.pemenang || []).map(x => `<tr><td>${x.no}</td><td>${x.nama}</td><td>${x.satker}</td><td><button class="btn btn-danger" onclick="hapusPemenang('${x.no}')">Hapus</button></td></tr>`).join("");
+      if (d.config) {
+        document.getElementById("admBuka").value = d.config.waktuBuka || "";
+        document.getElementById("admTutup").value = d.config.waktuTutup || "";
+        document.getElementById("admLat").value = d.config.lat || "";
+        document.getElementById("admLng").value = d.config.lng || "";
+        document.getElementById("admRadius").value = d.config.radius || 500;
       }
     }
 
-    function bukaHalamanLaporan(jenisAwal) {
-      document.getElementById("adminPanel").classList.add("hidden");
-      document.getElementById("reportPanel").classList.remove("hidden");
-      const sel = document.getElementById("jenisLaporanSelect");
-      if (jenisAwal === "PESERTA" || jenisAwal === "PEMENANG") sel.value = jenisAwal;
-      renderLaporanPreview();
+    async function simpanPemenang() {
+      const noRaw = pad4(document.getElementById("inputNoPemenang").value);
+      const res = await callExec("tambahNomorPemenang", { noRaw });
+      alert(res.message);
+      await loadAdminData();
     }
 
-    function tutupHalamanLaporan() {
-      document.getElementById("reportPanel").classList.add("hidden");
-      document.getElementById("adminPanel").classList.remove("hidden");
-    }
-
-    function getRowsForReport(jenis) {
-      return jenis === "PEMENANG" ? dataPemenangCache.slice() : (dataRekapCache.length ? dataRekapCache : publicRekapCache).slice();
-    }
-
-    function renderLaporanPreview() {
-      const jenis = document.getElementById("jenisLaporanSelect").value;
-      const rows = getRowsForReport(jenis);
-      const thead = document.getElementById("reportTableHead");
-      const tbody = document.getElementById("reportTableBody");
-      const judulEl = document.getElementById("reportJudulJenis");
-      const jumlahEl = document.getElementById("reportJumlahData");
-      if (jenis === "PEMENANG") {
-        judulEl.innerText = "Laporan Para Pemenang Undian";
-        jumlahEl.innerText = rows.length + " Pemenang";
-        thead.innerHTML = "<tr><th style='width:38px;'>No</th><th style='width:100px;'>No. Undian</th><th>Nama Pemenang</th><th>Satuan Kerja</th><th style='width:120px;'>Kecamatan</th></tr>";
-        tbody.innerHTML = rows.length ? rows.map((item, idx) =>
-          `<tr><td style='text-align:center;'>${idx + 1}</td><td style='text-align:center;font-weight:bold;'>${escapeHtml(item.no)}</td><td>${escapeHtml(item.nama || "-")}</td><td>${escapeHtml(formatSatkerLabel(item.satker, item.detail))}</td><td>${escapeHtml(item.kecamatan || "-")}</td></tr>`
-        ).join("") : "<tr><td colspan='5' style='text-align:center;padding:12px;'>Belum ada data pemenang undian.</td></tr>";
-      } else {
-        judulEl.innerText = "Laporan Keseluruhan Peserta yang Hadir";
-        jumlahEl.innerText = rows.length + " Peserta";
-        thead.innerHTML = "<tr><th style='width:38px;'>No</th><th style='width:115px;'>No. Urut dan No. Undian</th><th>Nama Lengkap</th><th style='width:125px;'>NIP</th><th>Satuan Kerja</th><th style='width:75px;'>Status</th><th>Kecamatan</th></tr>";
-        tbody.innerHTML = rows.length ? rows.map((item, idx) =>
-          `<tr><td style='text-align:center;'>${idx + 1}</td><td style='text-align:center;font-weight:bold;'>${escapeHtml(item.no)}</td><td>${escapeHtml(item.nama)}</td><td>${escapeHtml(item.nip && item.nip !== "-" ? item.nip : "-")}</td><td>${escapeHtml(formatSatkerLabel(item.satker, item.detail))}</td><td>${escapeHtml(item.status || "-")}</td><td>${escapeHtml(item.kecamatan || "-")}</td></tr>`
-        ).join("") : "<tr><td colspan='7' style='text-align:center;padding:12px;'>Belum ada data kehadiran peserta.</td></tr>";
-      }
-    }
-
-    function buildPdfDocumentHtml(jenis, rows, autoPrint) {
-      const isPemenang = jenis === "PEMENANG";
-      const labelJenis = isPemenang ? "LAPORAN PARA PEMENANG UNDIAN" : "LAPORAN KESELURUHAN PESERTA YANG HADIR";
-      const theadHtml = isPemenang
-        ? "<tr><th style='width:38px;'>No</th><th style='width:105px;'>No. Undian</th><th>Nama Pemenang</th><th>Satuan Kerja</th><th style='width:120px;'>Kecamatan</th></tr>"
-        : "<tr><th style='width:38px;'>No</th><th style='width:115px;'>No. Urut dan No. Undian</th><th>Nama Lengkap</th><th style='width:125px;'>NIP</th><th>Satuan Kerja</th><th style='width:75px;'>Status</th><th>Kecamatan</th></tr>";
-      const tableRowsHtml = rows.length ? rows.map((item, idx) => isPemenang
-        ? `<tr><td style='text-align:center;'>${idx + 1}</td><td style='text-align:center;font-weight:bold;'>${escapeHtml(item.no)}</td><td>${escapeHtml(item.nama || "-")}</td><td>${escapeHtml(formatSatkerLabel(item.satker, item.detail))}</td><td>${escapeHtml(item.kecamatan || "-")}</td></tr>`
-        : `<tr><td style='text-align:center;'>${idx + 1}</td><td style='text-align:center;font-weight:bold;'>${escapeHtml(item.no)}</td><td>${escapeHtml(item.nama)}</td><td>${escapeHtml(item.nip && item.nip !== "-" ? item.nip : "-")}</td><td>${escapeHtml(formatSatkerLabel(item.satker, item.detail))}</td><td>${escapeHtml(item.status || "-")}</td><td>${escapeHtml(item.kecamatan || "-")}</td></tr>`
-      ).join("") : `<tr><td colspan='${isPemenang ? 5 : 7}' style='text-align:center;padding:12px;'>Belum ada data.</td></tr>`;
-      const autoPrintScript = autoPrint ? "<script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>" : "";
-      return `<!DOCTYPE html><html lang='id'><head><meta charset='UTF-8'><title>${escapeHtml(labelJenis)}</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#111827;margin:24px}.kop{text-align:center;border-bottom:3px double #064e3b;padding-bottom:12px;margin-bottom:14px}.kop-l1{font-size:14px;font-weight:800;text-transform:uppercase}.kop-l2,.kop-l3{font-size:13px;font-weight:800;text-transform:uppercase;margin-top:2px}.kop-addr1,.kop-addr2{font-size:11px;color:#1f2937;margin-top:4px}.report-title{text-align:center;font-size:13px;font-weight:800;margin:10px 0;text-decoration:underline}.meta{font-size:12px;margin-bottom:12px;display:flex;justify-content:space-between}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #374151;padding:6px 8px}th{background:#ecfdf5;font-weight:700;text-align:center}@media print{.no-print{display:none}}</style></head><body><div class='kop'><div class='kop-l1'>${escapeHtml(PDF_KOP_LINE_1)}</div><div class='kop-l2'>${escapeHtml(PDF_KOP_LINE_2)}</div><div class='kop-l3'>${escapeHtml(PDF_KOP_LINE_3)}</div><div class='kop-addr1'>${escapeHtml(PDF_ADDR_LINE_1)}</div><div class='kop-addr2'>${escapeHtml(PDF_ADDR_LINE_2)}</div></div><div class='report-title'>${escapeHtml(labelJenis)}</div><div class='meta'><div><strong>Total Data:</strong> ${rows.length} ${isPemenang ? "Pemenang" : "Peserta"}</div><div><strong>Dicetak:</strong> ${escapeHtml(new Date().toLocaleString("id-ID"))}</div></div><table><thead>${theadHtml}</thead><tbody>${tableRowsHtml}</tbody></table><div class='no-print' style='margin-top:16px;text-align:right;'><button onclick='window.print()' style='padding:8px 14px;background:#047857;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;'>Simpan PDF / Cetak</button></div>${autoPrintScript}</body></html>`;
-    }
-
-    function openPdfPrintWindow(jenis, autoPrint) {
-      const rows = getRowsForReport(jenis);
-      const printWin = window.open("", "_blank", "width=950,height=720");
-      if (!printWin) { showAppAlert("Pop-up diblokir browser. Izinkan pop-up untuk menyimpan file PDF."); return false; }
-      printWin.document.open(); printWin.document.write(buildPdfDocumentHtml(jenis, rows, autoPrint)); printWin.document.close();
-      return true;
-    }
-
-    function simpanLaporanPdf() { openPdfPrintWindow(document.getElementById("jenisLaporanSelect").value, false); }
-
-    function kirimLaporanPdfViaWhatsApp() {
-      const jenis = document.getElementById("jenisLaporanSelect").value;
-      const rows = getRowsForReport(jenis);
-      const isPemenang = jenis === "PEMENANG";
-      if (!openPdfPrintWindow(jenis, true)) return;
-      let pesan = `*${isPemenang ? "LAPORAN PARA PEMENANG UNDIAN" : "LAPORAN KESELURUHAN PESERTA YANG HADIR"}*\n*${PDF_KOP_LINE_2} (${PDF_KOP_LINE_3})*\nTotal: *${rows.length} ${isPemenang ? "Pemenang" : "Peserta"}*\n\n`;
-      const limit = Math.min(rows.length, 15);
-      for (let i = 0; i < limit; i++) {
-        const item = rows[i];
-        pesan += isPemenang ? `${i + 1}. No. *${item.no}* - ${item.nama} (${item.satker})\n` : `${i + 1}. [${item.no}] ${item.nama} - ${item.satker}\n`;
-      }
-      if (rows.length > limit) pesan += `...dan ${rows.length - limit} data lainnya.\n`;
-      pesan += "\n_Silakan lampirkan file PDF laporan yang baru disimpan/dicetak._";
-      setTimeout(() => window.open("https://wa.me/?text=" + encodeURIComponent(pesan), "_blank"), 450);
-    }
-
-    function ambilKoordinatSekarangAdmin() {
-      if (!navigator.geolocation) { showAppAlert("Browser tidak mendukung GPS."); return; }
-      navigator.geolocation.getCurrentPosition((pos) => {
-        document.getElementById("admLat").value = pos.coords.latitude.toFixed(6);
-        document.getElementById("admLng").value = pos.coords.longitude.toFixed(6);
-        showAppAlert("Koordinat lokasi berhasil diambil.");
-      });
+    async function hapusPemenang(noUndianRaw) {
+      const res = await callExec("hapusNomorPemenang", { noUndianRaw });
+      alert(res.message);
+      await loadAdminData();
     }
 
     async function simpanSettingAdmin() {
-      const payload = {
+      const res = await callExec("updatePengaturanAdmin", {
         waktuBuka: document.getElementById("admBuka").value,
         waktuTutup: document.getElementById("admTutup").value,
         lat: document.getElementById("admLat").value,
         lng: document.getElementById("admLng").value,
         radius: document.getElementById("admRadius").value
-      };
-      showLoading("Menyimpan pengaturan...");
+      });
+      alert(res.message);
+    }
+
+    function renderPublicAttendees() {
+      document.getElementById("publicTotalCount").innerText = publicRekapCache.length;
+      const k = document.getElementById("filterAttendeeInput").value.trim().toLowerCase();
+      const box = document.getElementById("attendeeListContainer");
+      if (k.length < 2) { box.innerHTML = ""; return; }
+      const rows = publicRekapCache.filter(x => String(x.nama).toLowerCase().includes(k) || String(x.nip).toLowerCase().includes(k) || String(x.satker).toLowerCase().includes(k));
+      box.innerHTML = rows.map(x => `<div class="card" style="padding:10px;"><strong>NO. ${x.no}</strong> — ${x.nama} (${x.satker})</div>`).join("");
+    }
+
+    async function initApp() {
+      startAutoGps();
       try {
-        const res = await callApi("updatePengaturanAdmin", payload);
-        hideLoading();
-        showSaveSuccessModal((res && res.message) || "Pengaturan jadwal dan koordinat berhasil disimpan!");
-        await syncInitialFromServer();
-      } catch (err) {
-        hideLoading();
-        showAppAlert("Gagal menyimpan pengaturan.");
-      }
+        const cfg = await callExec("getConfig");
+        if (cfg && cfg.lat) appConfig = cfg;
+        const list = await callExec("getPublicAbsensiList");
+        if (Array.isArray(list)) { publicRekapCache = list; renderPublicAttendees(); }
+      } catch (e) {}
     }
 
     window.addEventListener("DOMContentLoaded", initApp);
