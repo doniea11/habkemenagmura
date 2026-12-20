@@ -552,7 +552,7 @@
   </main>
 
   <script>
-    const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbwT2Rs34U7CJQpkOUqpv6kP9yGMPWT6L_4rq3FZi9RXAvWa0Sn5iSQ6SCc4ALgbDHo_/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycby-BGvXRdODvGvYP-3mTrgpoiN8X27ncIvbBmrnjKgNBbDWo5XlZVybBpWgDILaavdl/exec";
     const LOGO_FILE_ID = "1qHOhhWlKBqi388_lLuvWufMblK6_y42m";
     const LOGO_CANDIDATES = [
       "https://lh3.googleusercontent.com/d/" + LOGO_FILE_ID,
@@ -565,7 +565,7 @@
     const PDF_ADDR_LINE_1 = "Jalan Lintas Sumatera KM. 19 Komplek Perkantoran Pemkab Musi Rawas Agropolitan Centre";
     const PDF_ADDR_LINE_2 = "Muara Beliti - Musi Rawas";
 
-    let appConfig = { statusAbsen: "BUKA", lat: -3.165, lng: 103.05, radius: 500 };
+    let appConfig = { statusAbsen: "BUKA", lat: -3.190374, lng: 102.933042, radius: 500 };
     let publicRekapCache = [];
     let dataPemenangCache = [];
     let userLat = null;
@@ -584,7 +584,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: action,
+          action,
           payload: payload || {},
           adminPassword: adminPasswordSession || undefined
         })
@@ -692,7 +692,7 @@
       const alertBox = document.getElementById("validationAlertBox");
       const alertList = document.getElementById("validationAlertList");
       alertList.innerHTML = "";
-      errors.forEach(function(item) {
+      errors.forEach((item) => {
         if (item.fieldId) {
           const fieldEl = document.getElementById(item.fieldId);
           if (fieldEl) fieldEl.classList.add("field-error");
@@ -703,7 +703,7 @@
       });
       alertBox.classList.remove("hidden");
       alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
-      showAppAlert("Penyimpanan ditolak:\n- " + errors.map(e => e.message).join("\n- "));
+      showAppAlert("Penyimpanan ditolak:\n- " + errors.map((e) => e.message).join("\n- "));
     }
 
     function showLoading(pesan) {
@@ -734,11 +734,11 @@
           fallbackBadge.classList.remove("hidden");
           return;
         }
-        img.onload = function() {
+        img.onload = () => {
           img.classList.remove("hidden");
           fallbackBadge.classList.add("hidden");
         };
-        img.onerror = function() { tryLoad(i + 1); };
+        img.onerror = () => tryLoad(i + 1);
         img.src = LOGO_CANDIDATES[i];
       }
       tryLoad(idx);
@@ -762,7 +762,7 @@
       drawFinder(0, 0); drawFinder(0, 14); drawFinder(14, 0);
       for (let i = 8; i < 13; i++) { mat[6][i] = i % 2 === 0; mat[i][6] = i % 2 === 0; }
       mat[13][8] = true;
-      const bytes = Array.from(String(text || "0000")).map(ch => ch.charCodeAt(0) & 0xff);
+      const bytes = Array.from(String(text || "0000")).map((ch) => ch.charCodeAt(0) & 0xff);
       const bits = [0, 1, 0, 0];
       const len = Math.min(bytes.length, 15);
       for (let b = 7; b >= 0; b--) bits.push((len >> b) & 1);
@@ -887,7 +887,7 @@
         return;
       }
       idleHint.classList.add("hidden");
-      const filtered = publicRekapCache.filter(item => {
+      const filtered = publicRekapCache.filter((item) => {
         const satkerGabungan = formatSatkerLabel(item.satker, item.detail).toLowerCase();
         return String(item.nama || "").toLowerCase().includes(keyword) ||
                String(item.nip || "").toLowerCase().includes(keyword) ||
@@ -1039,7 +1039,7 @@
 
     function isDuplicateInCache(satkerNorm, namaNorm) {
       if (!satkerNorm || !namaNorm) return null;
-      return publicRekapCache.find(row => normalizeClientText(row.satker) === satkerNorm && normalizeClientText(row.nama) === namaNorm) || null;
+      return publicRekapCache.find((row) => normalizeClientText(row.satker) === satkerNorm && normalizeClientText(row.nama) === namaNorm) || null;
     }
 
     async function submitForm(e) {
@@ -1157,9 +1157,9 @@
     }
 
     function switchTab(tabId) {
-      ["tabRekap", "tabPemenang", "tabJadwal"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      ["tabRekap", "tabPemenang", "tabJadwal"].forEach((id) => document.getElementById(id).classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
-      ["btnTabRekap", "btnTabPemenang", "btnTabJadwal"].forEach(id => {
+      ["btnTabRekap", "btnTabPemenang", "btnTabJadwal"].forEach((id) => {
         const b = document.getElementById(id);
         if (b) { b.className = "btn"; b.style.background = "#e2e8f0"; b.style.color = "#1e293b"; }
       });
@@ -1176,7 +1176,7 @@
         tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;color:#64748b;'>Belum ada nomor undian pemenang yang diinput.</td></tr>";
         return;
       }
-      dataPemenangCache.forEach(item => {
+      dataPemenangCache.forEach((item) => {
         tbody.innerHTML +=
           "<tr>" +
             "<td><strong>" + escapeHtml(item.no) + "</strong></td>" +
@@ -1192,7 +1192,7 @@
       if (!digits) return null;
       const keyword = pad4Client(digits);
       const sumber = dataRekapCache.length ? dataRekapCache : publicRekapCache;
-      return sumber.find(p => pad4Client(p.no) === keyword) || null;
+      return sumber.find((p) => pad4Client(p.no) === keyword) || null;
     }
 
     function handlePemenangNomorInput() {
@@ -1325,7 +1325,7 @@
         document.getElementById("totalHadir").innerText = dataRekapCache.length;
         const tbody = document.getElementById("tabelRekapBody");
         tbody.innerHTML = "";
-        dataRekapCache.forEach(row => {
+        dataRekapCache.forEach((row) => {
           tbody.innerHTML +=
             "<tr>" +
               "<td><strong>" + escapeHtml(row.no) + "</strong></td>" +
@@ -1431,7 +1431,7 @@
 
     function ambilKoordinatSekarangAdmin() {
       if (!navigator.geolocation) { showAppAlert("Browser tidak mendukung GPS."); return; }
-      navigator.geolocation.getCurrentPosition(pos => {
+      navigator.geolocation.getCurrentPosition((pos) => {
         document.getElementById("admLat").value = pos.coords.latitude.toFixed(6);
         document.getElementById("admLng").value = pos.coords.longitude.toFixed(6);
         showAppAlert("Koordinat lokasi berhasil diambil.");
