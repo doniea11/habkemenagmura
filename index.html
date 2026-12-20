@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Absensi Upacara HAB ke 81</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
@@ -551,30 +552,49 @@
   </main>
 
   <script>
-    var LOGO_FILE_ID = "1qHOhhWlKBqi388_lLuvWufMblK6_y42m";
-    var LOGO_CANDIDATES = [
+    const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbwT2Rs34U7CJQpkOUqpv6kP9yGMPWT6L_4rq3FZi9RXAvWa0Sn5iSQ6SCc4ALgbDHo_/exec";
+    const LOGO_FILE_ID = "1qHOhhWlKBqi388_lLuvWufMblK6_y42m";
+    const LOGO_CANDIDATES = [
       "https://lh3.googleusercontent.com/d/" + LOGO_FILE_ID,
       "https://drive.google.com/uc?export=view&id=" + LOGO_FILE_ID,
       "https://drive.google.com/thumbnail?id=" + LOGO_FILE_ID + "&sz=w800"
     ];
-    var PDF_KOP_LINE_1 = "REKAPITULASI KEHADIRAN UPACARA HARI AMAL BAKTI KEMENTERIAN AGAMA REPUBLIK INDONESIA KE 81";
-    var PDF_KOP_LINE_2 = "KANTOR KEMENTERIAN AGAMA KABUPATEN MUSI RAWAS";
-    var PDF_KOP_LINE_3 = "TAHUN 2027";
-    var PDF_ADDR_LINE_1 = "Jalan Lintas Sumatera KM. 19 Komplek Perkantoran Pemkab Musi Rawas Agropolitan Centre";
-    var PDF_ADDR_LINE_2 = "Muara Beliti - Musi Rawas";
+    const PDF_KOP_LINE_1 = "REKAPITULASI KEHADIRAN UPACARA HARI AMAL BAKTI KEMENTERIAN AGAMA REPUBLIK INDONESIA KE 81";
+    const PDF_KOP_LINE_2 = "KANTOR KEMENTERIAN AGAMA KABUPATEN MUSI RAWAS";
+    const PDF_KOP_LINE_3 = "TAHUN 2027";
+    const PDF_ADDR_LINE_1 = "Jalan Lintas Sumatera KM. 19 Komplek Perkantoran Pemkab Musi Rawas Agropolitan Centre";
+    const PDF_ADDR_LINE_2 = "Muara Beliti - Musi Rawas";
 
-    var appConfig = { statusAbsen: "BUKA", lat: -3.165, lng: 103.05, radius: 500 };
-    var publicRekapCache = [];
-    var dataPemenangCache = [];
-    var userLat = null;
-    var userLng = null;
-    var jarakMeter = null;
-    var dataRekapCache = [];
-    var matchedWinnerParticipant = null;
-    var pendingWinnerPayload = null;
-    var pendingDeleteWinnerNo = null;
-    var lastBuktiAbsen = null;
-    var gpsWatchId = null;
+    let appConfig = { statusAbsen: "BUKA", lat: -3.165, lng: 103.05, radius: 500 };
+    let publicRekapCache = [];
+    let dataPemenangCache = [];
+    let userLat = null;
+    let userLng = null;
+    let jarakMeter = null;
+    let dataRekapCache = [];
+    let matchedWinnerParticipant = null;
+    let pendingWinnerPayload = null;
+    let pendingDeleteWinnerNo = null;
+    let lastBuktiAbsen = null;
+    let gpsWatchId = null;
+    let adminPasswordSession = "";
+
+    async function callApi(action, payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: action,
+          payload: payload || {},
+          adminPassword: adminPasswordSession || undefined
+        })
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) {
+        throw new Error((json && json.message) || ("HTTP Error " + res.status));
+      }
+      return json;
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -585,12 +605,10 @@
     }
 
     function formatWaktuWibClient(val) {
-      var str = String(val || "-").trim();
+      let str = String(val || "-").trim();
       if (!str || str === "-") return "-";
       str = str.replace(/\s*GMT[+-]\d+.*$/i, "").trim();
-      if (/\bWIB$/i.test(str)) {
-        return str.replace(/\s+WIB$/i, " WIB");
-      }
+      if (/\bWIB$/i.test(str)) return str.replace(/\s+WIB$/i, " WIB");
       return str + " WIB";
     }
 
@@ -599,32 +617,26 @@
     }
 
     function pad4Client(val) {
-      var s = String(val || "0");
-      while (s.length < 4) {
-        s = "0" + s;
-      }
+      let s = String(val || "0");
+      while (s.length < 4) s = "0" + s;
       return s;
     }
 
     function formatSatkerLabel(satker, detail) {
-      var s = String(satker || "-").trim() || "-";
-      var d = String(detail || "-").trim();
-      if (d && d !== "-" && d.toUpperCase() !== s.toUpperCase()) {
-        return s + " (" + d + ")";
-      }
+      const s = String(satker || "-").trim() || "-";
+      const d = String(detail || "-").trim();
+      if (d && d !== "-" && d.toUpperCase() !== s.toUpperCase()) return s + " (" + d + ")";
       return s;
     }
 
     function buildAttendeeCardElement(item, canvasId, extraActionHtml) {
-      var satkerTampil = formatSatkerLabel(item.satker, item.detail);
-      var waktuTampil = formatWaktuWibClient(item.waktu);
-      var card = document.createElement("div");
+      const satkerTampil = formatSatkerLabel(item.satker, item.detail);
+      const waktuTampil = formatWaktuWibClient(item.waktu);
+      const card = document.createElement("div");
       card.className = "attendee-card";
       card.innerHTML =
         "<div>" +
-          "<div class='attendee-top'>" +
-            "<span class='attendee-no'>NO. " + escapeHtml(item.no) + "</span>" +
-          "</div>" +
+          "<div class='attendee-top'><span class='attendee-no'>NO. " + escapeHtml(item.no) + "</span></div>" +
           "<div class='attendee-detail'>" +
             "<div class='attendee-line'><strong>NAMA:</strong> " + escapeHtml(item.nama || "-") + "</div>" +
             "<div class='attendee-line'><strong>NIP:</strong> " + escapeHtml(item.nip && item.nip !== "-" ? item.nip : "-") + "</div>" +
@@ -644,21 +656,20 @@
     }
 
     function clearFieldError(id) {
-      var el = document.getElementById(id);
+      const el = document.getElementById(id);
       if (el) el.classList.remove("field-error");
     }
 
     function clearAllValidationErrors() {
-      var alertBox = document.getElementById("validationAlertBox");
-      var alertList = document.getElementById("validationAlertList");
+      const alertBox = document.getElementById("validationAlertBox");
+      const alertList = document.getElementById("validationAlertList");
       if (alertBox) alertBox.classList.add("hidden");
       if (alertList) alertList.innerHTML = "";
       ["satker", "jenisMadrasah", "unsurUndangan", "status", "kecamatan", "nama", "nip"].forEach(clearFieldError);
     }
 
     function showAppAlert(message) {
-      var msgEl = document.getElementById("infoAlertMessage");
-      msgEl.innerText = message || "";
+      document.getElementById("infoAlertMessage").innerText = message || "";
       document.getElementById("infoAlertModal").classList.remove("hidden");
     }
 
@@ -678,23 +689,21 @@
     }
 
     function showValidationErrors(errors) {
-      var alertBox = document.getElementById("validationAlertBox");
-      var alertList = document.getElementById("validationAlertList");
+      const alertBox = document.getElementById("validationAlertBox");
+      const alertList = document.getElementById("validationAlertList");
       alertList.innerHTML = "";
-
       errors.forEach(function(item) {
         if (item.fieldId) {
-          var fieldEl = document.getElementById(item.fieldId);
+          const fieldEl = document.getElementById(item.fieldId);
           if (fieldEl) fieldEl.classList.add("field-error");
         }
-        var li = document.createElement("li");
+        const li = document.createElement("li");
         li.textContent = item.message;
         alertList.appendChild(li);
       });
-
       alertBox.classList.remove("hidden");
       alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
-      showAppAlert("Penyimpanan ditolak:\n- " + errors.map(function(e) { return e.message; }).join("\n- "));
+      showAppAlert("Penyimpanan ditolak:\n- " + errors.map(e => e.message).join("\n- "));
     }
 
     function showLoading(pesan) {
@@ -716,10 +725,9 @@
     }
 
     function initFrontLogo() {
-      var img = document.getElementById("frontLogoImg");
-      var fallbackBadge = document.getElementById("logoFallbackBadge");
-      var idx = 0;
-
+      const img = document.getElementById("frontLogoImg");
+      const fallbackBadge = document.getElementById("logoFallbackBadge");
+      let idx = 0;
       function tryLoad(i) {
         if (i >= LOGO_CANDIDATES.length) {
           img.classList.add("hidden");
@@ -730,310 +738,181 @@
           img.classList.remove("hidden");
           fallbackBadge.classList.add("hidden");
         };
-        img.onerror = function() {
-          tryLoad(i + 1);
-        };
+        img.onerror = function() { tryLoad(i + 1); };
         img.src = LOGO_CANDIDATES[i];
       }
       tryLoad(idx);
     }
 
     function buildFallbackQrMatrix(text) {
-      var size = 21;
-      var mat = [];
-      for (var r = 0; r < size; r++) {
-        mat[r] = [];
-        for (var c = 0; c < size; c++) {
-          mat[r][c] = false;
-        }
-      }
-
+      const size = 21;
+      const mat = Array.from({ length: size }, () => Array(size).fill(false));
       function drawFinder(topR, leftC) {
-        for (var dr = -1; dr <= 7; dr++) {
-          for (var dc = -1; dc <= 7; dc++) {
-            var rr = topR + dr;
-            var cc = leftC + dc;
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const rr = topR + dr, cc = leftC + dc;
             if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            var onBorder = (dr === 0 || dr === 6) && dc >= 0 && dc <= 6;
-            var onSide = (dc === 0 || dc === 6) && dr >= 0 && dr <= 6;
-            var inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
-            mat[rr][cc] = (onBorder || onSide || inCenter);
+            const onBorder = (dr === 0 || dr === 6) && dc >= 0 && dc <= 6;
+            const onSide = (dc === 0 || dc === 6) && dr >= 0 && dr <= 6;
+            const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            mat[rr][cc] = onBorder || onSide || inCenter;
           }
         }
       }
-
-      drawFinder(0, 0);
-      drawFinder(0, 14);
-      drawFinder(14, 0);
-
-      for (var i = 8; i < 13; i++) {
-        mat[6][i] = (i % 2 === 0);
-        mat[i][6] = (i % 2 === 0);
-      }
+      drawFinder(0, 0); drawFinder(0, 14); drawFinder(14, 0);
+      for (let i = 8; i < 13; i++) { mat[6][i] = i % 2 === 0; mat[i][6] = i % 2 === 0; }
       mat[13][8] = true;
-
-      var str = String(text || "0000");
-      var bytes = [];
-      for (var k = 0; k < str.length; k++) {
-        bytes.push(str.charCodeAt(k) & 0xff);
-      }
-
-      var bits = [];
-      bits.push(0, 1, 0, 0);
-      var len = Math.min(bytes.length, 15);
-      for (var b = 7; b >= 0; b--) {
-        bits.push((len >> b) & 1);
-      }
-      for (var idx = 0; idx < len; idx++) {
-        for (var bit = 7; bit >= 0; bit--) {
-          bits.push((bytes[idx] >> bit) & 1);
-        }
-      }
-      var padPattern = [236, 17];
-      var padIdx = 0;
+      const bytes = Array.from(String(text || "0000")).map(ch => ch.charCodeAt(0) & 0xff);
+      const bits = [0, 1, 0, 0];
+      const len = Math.min(bytes.length, 15);
+      for (let b = 7; b >= 0; b--) bits.push((len >> b) & 1);
+      for (let idx = 0; idx < len; idx++) for (let bit = 7; bit >= 0; bit--) bits.push((bytes[idx] >> bit) & 1);
+      const padPattern = [236, 17];
+      let padIdx = 0;
       while (bits.length < 152) {
-        var pv = padPattern[padIdx % 2];
-        for (var pBit = 7; pBit >= 0 && bits.length < 152; pBit--) {
-          bits.push((pv >> pBit) & 1);
-        }
+        const pv = padPattern[padIdx % 2];
+        for (let pBit = 7; pBit >= 0 && bits.length < 152; pBit--) bits.push((pv >> pBit) & 1);
         padIdx++;
       }
-
-      var ptr = 0;
-      var upward = true;
-      for (var col = size - 1; col >= 1; col -= 2) {
+      let ptr = 0, upward = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
         if (col === 6) col = 5;
-        var rows = [];
-        if (upward) {
-          for (var y = size - 1; y >= 0; y--) rows.push(y);
-        } else {
-          for (var y2 = 0; y2 < size; y2++) rows.push(y2);
-        }
-        for (var ri = 0; ri < rows.length; ri++) {
-          var rPos = rows[ri];
-          for (var cOff = 0; cOff <= 1; cOff++) {
-            var cPos = col - cOff;
-            var isReserved =
-              (rPos < 9 && cPos < 9) ||
-              (rPos < 9 && cPos >= 13) ||
-              (rPos >= 13 && cPos < 9) ||
-              rPos === 6 ||
-              cPos === 6;
+        const rows = upward ? Array.from({ length: size }, (_, y) => size - 1 - y) : Array.from({ length: size }, (_, y) => y);
+        for (const rPos of rows) {
+          for (let cOff = 0; cOff <= 1; cOff++) {
+            const cPos = col - cOff;
+            const isReserved = (rPos < 9 && cPos < 9) || (rPos < 9 && cPos >= 13) || (rPos >= 13 && cPos < 9) || rPos === 6 || cPos === 6;
             if (!isReserved) {
-              var bitVal = bits[ptr % bits.length] === 1;
-              var maskFlip = ((rPos + cPos) % 2 === 0);
-              mat[rPos][cPos] = maskFlip ? !bitVal : bitVal;
+              const bitVal = bits[ptr % bits.length] === 1;
+              mat[rPos][cPos] = ((rPos + cPos) % 2 === 0) ? !bitVal : bitVal;
               ptr++;
             }
           }
         }
         upward = !upward;
       }
-
-      return {
-        getModuleCount: function() { return size; },
-        isDark: function(r, c) { return Boolean(mat[r] && mat[r][c]); }
-      };
+      return { getModuleCount: () => size, isDark: (r, c) => Boolean(mat[r] && mat[r][c]) };
     }
 
     function drawBarcodeToCanvas(canvas, text, targetSize) {
       if (!canvas) return;
-      var clean = String(text || "0000").trim() || "0000";
-      var qrObj = null;
-
+      const clean = String(text || "0000").trim() || "0000";
+      let qrObj = null;
       if (typeof qrcode === "function") {
-        try {
-          qrObj = qrcode(0, "M");
-          qrObj.addData(clean);
-          qrObj.make();
-        } catch (e) {
-          qrObj = null;
-        }
+        try { qrObj = qrcode(0, "M"); qrObj.addData(clean); qrObj.make(); } catch (e) { qrObj = null; }
       }
-
-      if (!qrObj) {
-        qrObj = buildFallbackQrMatrix(clean);
-      }
-
-      var count = qrObj.getModuleCount();
-      var quietZone = 3;
-      var totalModules = count + quietZone * 2;
-      var pxSize = targetSize || 140;
-      var cellSize = Math.max(2, Math.floor(pxSize / totalModules));
-      var actualSize = cellSize * totalModules;
-
+      if (!qrObj) qrObj = buildFallbackQrMatrix(clean);
+      const count = qrObj.getModuleCount();
+      const quietZone = 3;
+      const totalModules = count + quietZone * 2;
+      const cellSize = Math.max(2, Math.floor((targetSize || 140) / totalModules));
+      const actualSize = cellSize * totalModules;
       canvas.width = actualSize;
       canvas.height = actualSize;
-
-      var ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, actualSize, actualSize);
-
       ctx.fillStyle = "#064e3b";
-      for (var r = 0; r < count; r++) {
-        for (var c = 0; c < count; c++) {
-          if (qrObj.isDark(r, c)) {
-            ctx.fillRect(
-              (c + quietZone) * cellSize,
-              (r + quietZone) * cellSize,
-              cellSize,
-              cellSize
-            );
-          }
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qrObj.isDark(r, c)) ctx.fillRect((c + quietZone) * cellSize, (r + quietZone) * cellSize, cellSize, cellSize);
         }
       }
     }
 
     function unduhGambarBuktiAbsen(isAuto) {
       if (!lastBuktiAbsen) return;
-
-      var buktiCanvas = document.createElement("canvas");
-      buktiCanvas.width = 720;
-      buktiCanvas.height = 920;
-      var ctx = buktiCanvas.getContext("2d");
-
-      ctx.fillStyle = "#ecfdf5";
-      ctx.fillRect(0, 0, buktiCanvas.width, buktiCanvas.height);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(36, 36, buktiCanvas.width - 72, buktiCanvas.height - 72);
-
-      ctx.strokeStyle = "#10b981";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(36, 36, buktiCanvas.width - 72, buktiCanvas.height - 72);
-
-      ctx.fillStyle = "#047857";
-      ctx.fillRect(36, 36, buktiCanvas.width - 72, 110);
-
-      ctx.fillStyle = "#fde047";
-      ctx.font = "bold 24px Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("BUKTI ABSENSI UPACARA HAB KE 81", buktiCanvas.width / 2, 82);
-
-      ctx.font = "15px Arial, sans-serif";
-      ctx.fillStyle = "#d1fae5";
-      ctx.fillText("Kantor Kementerian Agama Kabupaten Musi Rawas", buktiCanvas.width / 2, 116);
-
-      ctx.fillStyle = "#065f46";
-      ctx.font = "bold 15px Arial, sans-serif";
-      ctx.fillText("NOMOR URUT / UNDIAN BERHADIAH", buktiCanvas.width / 2, 192);
-
-      ctx.fillStyle = "#047857";
-      ctx.font = "bold 70px monospace";
-      ctx.fillText(String(lastBuktiAbsen.noUrut || "0000"), buktiCanvas.width / 2, 268);
-
-      var srcBarcode = document.getElementById("barcodeCanvas");
+      const buktiCanvas = document.createElement("canvas");
+      buktiCanvas.width = 720; buktiCanvas.height = 920;
+      const ctx = buktiCanvas.getContext("2d");
+      ctx.fillStyle = "#ecfdf5"; ctx.fillRect(0, 0, 720, 920);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(36, 36, 648, 848);
+      ctx.strokeStyle = "#10b981"; ctx.lineWidth = 4; ctx.strokeRect(36, 36, 648, 848);
+      ctx.fillStyle = "#047857"; ctx.fillRect(36, 36, 648, 110);
+      ctx.fillStyle = "#fde047"; ctx.font = "bold 24px Arial, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("BUKTI ABSENSI UPACARA HAB KE 81", 360, 82);
+      ctx.font = "15px Arial, sans-serif"; ctx.fillStyle = "#d1fae5";
+      ctx.fillText("Kantor Kementerian Agama Kabupaten Musi Rawas", 360, 116);
+      ctx.fillStyle = "#065f46"; ctx.font = "bold 15px Arial, sans-serif";
+      ctx.fillText("NOMOR URUT / UNDIAN BERHADIAH", 360, 192);
+      ctx.fillStyle = "#047857"; ctx.font = "bold 70px monospace";
+      ctx.fillText(String(lastBuktiAbsen.noUrut || "0000"), 360, 268);
+      const srcBarcode = document.getElementById("barcodeCanvas");
       if (srcBarcode && srcBarcode.width > 0) {
-        var qrBoxSize = 180;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect((buktiCanvas.width - qrBoxSize) / 2 - 8, 286, qrBoxSize + 16, qrBoxSize + 16);
-        ctx.strokeStyle = "#86efac";
-        ctx.lineWidth = 2;
-        ctx.strokeRect((buktiCanvas.width - qrBoxSize) / 2 - 8, 286, qrBoxSize + 16, qrBoxSize + 16);
+        const qrBoxSize = 180;
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(262, 286, 196, 196);
+        ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2; ctx.strokeRect(262, 286, 196, 196);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(srcBarcode, (buktiCanvas.width - qrBoxSize) / 2, 294, qrBoxSize, qrBoxSize);
+        ctx.drawImage(srcBarcode, 270, 294, qrBoxSize, qrBoxSize);
       }
-
-      var rows = [
+      const rows = [
         ["NAMA", lastBuktiAbsen.nama || "-"],
         ["NIP", lastBuktiAbsen.nip || "-"],
         ["SATUAN KERJA", formatSatkerLabel(lastBuktiAbsen.satker, lastBuktiAbsen.detail)],
         ["KECAMATAN", lastBuktiAbsen.kecamatan || "-"],
         ["WAKTU ABSEN", formatWaktuWibClient(lastBuktiAbsen.waktu)]
       ];
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(80, 505, buktiCanvas.width - 160, 265);
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(80, 505, buktiCanvas.width - 160, 265);
-
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(80, 505, 560, 265);
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5; ctx.strokeRect(80, 505, 560, 265);
       ctx.textAlign = "left";
-      rows.forEach(function(r, idx) {
-        var y = 548 + idx * 48;
-        ctx.fillStyle = "#334155";
-        ctx.font = "bold 17px Arial, sans-serif";
-        ctx.fillText(r[0] + ":", 104, y);
-
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "17px Arial, sans-serif";
-        var valText = String(r[1]);
-        if (valText.length > 34) valText = valText.slice(0, 34) + "...";
+      rows.forEach((r, idx) => {
+        const y = 548 + idx * 48;
+        ctx.fillStyle = "#334155"; ctx.font = "bold 17px Arial, sans-serif"; ctx.fillText(r[0] + ":", 104, y);
+        ctx.fillStyle = "#0f172a"; ctx.font = "17px Arial, sans-serif";
+        const valText = String(r[1]).length > 34 ? String(r[1]).slice(0, 34) + "..." : String(r[1]);
         ctx.fillText(valText, 255, y);
       });
-
-      ctx.fillStyle = "#64748b";
-      ctx.font = "14px Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Scan kotak titik-titik atau simpan gambar ini sebagai bukti kehadiran.", buktiCanvas.width / 2, 825);
-
+      ctx.fillStyle = "#64748b"; ctx.font = "14px Arial, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Scan kotak titik-titik atau simpan gambar ini sebagai bukti kehadiran.", 360, 825);
       try {
-        var link = document.createElement("a");
-        var cleanName = String(lastBuktiAbsen.nama || "PESERTA").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const link = document.createElement("a");
+        const cleanName = String(lastBuktiAbsen.nama || "PESERTA").replace(/[^a-zA-Z0-9_-]/g, "_");
         link.download = "Bukti_Absen_" + String(lastBuktiAbsen.noUrut || "0000") + "_" + cleanName + ".png";
         link.href = buktiCanvas.toDataURL("image/png");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
       } catch (err) {
-        if (!isAuto) {
-          showAppAlert("Gagal mengunduh gambar otomatis. Silakan screenshot layar ini.");
-        }
+        if (!isAuto) showAppAlert("Gagal mengunduh gambar otomatis. Silakan screenshot layar ini.");
       }
     }
 
     function renderPublicAttendees() {
-      var container = document.getElementById("attendeeListContainer");
-      var idleHint = document.getElementById("attendeeIdleHint");
-      var emptyText = document.getElementById("attendeeEmptyText");
-      var keyword = String(document.getElementById("filterAttendeeInput").value || "").trim().toLowerCase();
-
+      const container = document.getElementById("attendeeListContainer");
+      const idleHint = document.getElementById("attendeeIdleHint");
+      const emptyText = document.getElementById("attendeeEmptyText");
+      const keyword = String(document.getElementById("filterAttendeeInput").value || "").trim().toLowerCase();
       document.getElementById("publicTotalCount").innerText = publicRekapCache.length;
-
       container.innerHTML = "";
-
       if (keyword.length < 2) {
-        container.classList.add("hidden");
-        emptyText.classList.add("hidden");
-        idleHint.classList.remove("hidden");
+        container.classList.add("hidden"); emptyText.classList.add("hidden"); idleHint.classList.remove("hidden");
         return;
       }
-
       idleHint.classList.add("hidden");
-
-      var filtered = publicRekapCache.filter(function(item) {
-        var satkerGabungan = formatSatkerLabel(item.satker, item.detail).toLowerCase();
-        return String(item.nama || "").toLowerCase().indexOf(keyword) !== -1 ||
-               String(item.nip || "").toLowerCase().indexOf(keyword) !== -1 ||
-               satkerGabungan.indexOf(keyword) !== -1 ||
-               String(item.satker || "").toLowerCase().indexOf(keyword) !== -1 ||
-               String(item.detail || "").toLowerCase().indexOf(keyword) !== -1;
+      const filtered = publicRekapCache.filter(item => {
+        const satkerGabungan = formatSatkerLabel(item.satker, item.detail).toLowerCase();
+        return String(item.nama || "").toLowerCase().includes(keyword) ||
+               String(item.nip || "").toLowerCase().includes(keyword) ||
+               satkerGabungan.includes(keyword) ||
+               String(item.satker || "").toLowerCase().includes(keyword) ||
+               String(item.detail || "").toLowerCase().includes(keyword);
       });
-
       if (!filtered.length) {
-        container.classList.add("hidden");
-        emptyText.classList.remove("hidden");
+        container.classList.add("hidden"); emptyText.classList.remove("hidden");
         return;
       }
-
-      emptyText.classList.add("hidden");
-      container.classList.remove("hidden");
-
-      filtered.forEach(function(item, idx) {
-        var canvasId = "bc_item_" + idx + "_" + String(item.no).replace(/\W/g, "");
-        var card = buildAttendeeCardElement(item, canvasId, "");
-        container.appendChild(card);
+      emptyText.classList.add("hidden"); container.classList.remove("hidden");
+      filtered.forEach((item, idx) => {
+        const canvasId = "bc_item_" + idx + "_" + String(item.no).replace(/\W/g, "");
+        container.appendChild(buildAttendeeCardElement(item, canvasId, ""));
         drawBarcodeToCanvas(document.getElementById(canvasId), item.no, 126);
       });
     }
 
     function updateGpsUi(pos) {
-      var gpsText = document.getElementById("gpsText");
-      var gpsBox = document.getElementById("gpsStatus");
+      const gpsText = document.getElementById("gpsText");
+      const gpsBox = document.getElementById("gpsStatus");
       userLat = pos.coords.latitude;
       userLng = pos.coords.longitude;
       jarakMeter = Math.round(hitungJarak(userLat, userLng, appConfig.lat, appConfig.lng));
-
       if (jarakMeter <= appConfig.radius) {
         gpsBox.className = "gps-box gps-ok";
         gpsText.innerText = "Lokasi Valid (" + jarakMeter + " m / maks " + appConfig.radius + " m)";
@@ -1044,66 +923,47 @@
     }
 
     function startAutoGps() {
-      var gpsText = document.getElementById("gpsText");
-      var gpsBox = document.getElementById("gpsStatus");
-
+      const gpsText = document.getElementById("gpsText");
+      const gpsBox = document.getElementById("gpsStatus");
       if (!navigator.geolocation) {
-        gpsBox.className = "gps-box gps-warn";
-        gpsText.innerText = "Browser tidak mendukung GPS.";
+        gpsBox.className = "gps-box gps-warn"; gpsText.innerText = "Browser tidak mendukung GPS.";
         return;
       }
-
-      gpsBox.className = "gps-box";
-      gpsText.innerText = "Mendeteksi titik koordinat GPS otomatis...";
-
+      gpsBox.className = "gps-box"; gpsText.innerText = "Mendeteksi titik koordinat GPS otomatis...";
       navigator.geolocation.getCurrentPosition(
         updateGpsUi,
-        function() {
-          gpsBox.className = "gps-box gps-warn";
-          gpsText.innerText = "Lokasi belum terbaca. Izinkan akses GPS/Lokasi pada perangkat.";
-        },
+        () => { gpsBox.className = "gps-box gps-warn"; gpsText.innerText = "Lokasi belum terbaca. Izinkan akses GPS/Lokasi pada perangkat."; },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 30000 }
       );
-
-      if (gpsWatchId !== null) {
-        navigator.geolocation.clearWatch(gpsWatchId);
-      }
-      gpsWatchId = navigator.geolocation.watchPosition(
-        updateGpsUi,
-        function() {},
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 }
-      );
+      if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = navigator.geolocation.watchPosition(updateGpsUi, () => {}, { enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 });
     }
 
-    function syncInitialFromServer() {
-      if (typeof google === "undefined" || !google.script || !google.script.run) return;
-      google.script.run
-        .withSuccessHandler(function(cfg) {
-          if (cfg && typeof cfg === "object") {
-            appConfig = cfg;
-            var closedBox = document.getElementById("closedBox");
-            var formContainer = document.getElementById("formContainer");
-            if (appConfig.statusAbsen && appConfig.statusAbsen !== "BUKA") {
-              formContainer.classList.add("hidden");
-              closedBox.classList.remove("hidden");
-              document.getElementById("closedMessage").innerText = appConfig.pesanStatus || "Absensi tidak tersedia.";
-            } else {
-              closedBox.classList.add("hidden");
-              formContainer.classList.remove("hidden");
-              startAutoGps();
-            }
+    async function syncInitialFromServer() {
+      try {
+        const cfg = await callApi("getConfig");
+        if (cfg && typeof cfg === "object") {
+          appConfig = cfg;
+          const closedBox = document.getElementById("closedBox");
+          const formContainer = document.getElementById("formContainer");
+          if (appConfig.statusAbsen && appConfig.statusAbsen !== "BUKA") {
+            formContainer.classList.add("hidden");
+            closedBox.classList.remove("hidden");
+            document.getElementById("closedMessage").innerText = appConfig.pesanStatus || "Absensi tidak tersedia.";
+          } else {
+            closedBox.classList.add("hidden");
+            formContainer.classList.remove("hidden");
+            startAutoGps();
           }
-        })
-        .getConfig();
-
-      google.script.run
-        .withSuccessHandler(function(list) {
-          if (Array.isArray(list)) {
-            publicRekapCache = list;
-            renderPublicAttendees();
-          }
-        })
-        .getPublicAbsensiList();
+        }
+        const list = await callApi("getPublicAbsensiList");
+        if (Array.isArray(list)) {
+          publicRekapCache = list;
+          renderPublicAttendees();
+        }
+      } catch (e) {
+        console.warn("Sync awal gagal:", e.message);
+      }
     }
 
     function initApp() {
@@ -1113,99 +973,55 @@
       syncInitialFromServer();
     }
 
-    function updateNipCounter(val) {
-      var counter = document.getElementById("nipCounter");
-      var len = String(val || "").length;
-      counter.innerText = len + "/18";
-    }
-
+    function updateNipCounter(val) { document.getElementById("nipCounter").innerText = String(val || "").length + "/18"; }
     function handleNipInput(el) {
-      var digitsOnly = el.value.replace(/\D/g, "").slice(0, 18);
+      const digitsOnly = el.value.replace(/\D/g, "").slice(0, 18);
       if (el.value !== digitsOnly) el.value = digitsOnly;
       updateNipCounter(digitsOnly);
     }
 
     function handleSatkerChange() {
-      var satker = document.getElementById("satker").value;
-      var jenisMadrasah = document.getElementById("jenisMadrasah");
-      var boxUndangan = document.getElementById("boxUndangan");
-      var unsurUndangan = document.getElementById("unsurUndangan");
-      var status = document.getElementById("status");
-      var kecamatan = document.getElementById("kecamatan");
-      var nip = document.getElementById("nip");
-
-      jenisMadrasah.value = "";
-      jenisMadrasah.disabled = true;
-      jenisMadrasah.classList.add("disabled-field");
-      clearFieldError("jenisMadrasah");
-
-      boxUndangan.classList.add("hidden");
-      unsurUndangan.value = "";
-      clearFieldError("unsurUndangan");
-
-      status.disabled = false;
-      status.classList.remove("disabled-field");
-
-      kecamatan.disabled = false;
-      kecamatan.classList.remove("disabled-field");
-
+      const satker = document.getElementById("satker").value;
+      const jenisMadrasah = document.getElementById("jenisMadrasah");
+      const boxUndangan = document.getElementById("boxUndangan");
+      const unsurUndangan = document.getElementById("unsurUndangan");
+      const status = document.getElementById("status");
+      const kecamatan = document.getElementById("kecamatan");
+      const nip = document.getElementById("nip");
+      jenisMadrasah.value = ""; jenisMadrasah.disabled = true; jenisMadrasah.classList.add("disabled-field"); clearFieldError("jenisMadrasah");
+      boxUndangan.classList.add("hidden"); unsurUndangan.value = ""; clearFieldError("unsurUndangan");
+      status.disabled = false; status.classList.remove("disabled-field");
+      kecamatan.disabled = false; kecamatan.classList.remove("disabled-field");
       if (satker === "MADRASAH") {
-        jenisMadrasah.disabled = false;
-        jenisMadrasah.classList.remove("disabled-field");
+        jenisMadrasah.disabled = false; jenisMadrasah.classList.remove("disabled-field");
       } else if (satker === "INTERNAL KEMENAG") {
-        kecamatan.value = "";
-        kecamatan.disabled = true;
-        kecamatan.classList.add("disabled-field");
-        clearFieldError("kecamatan");
+        kecamatan.value = ""; kecamatan.disabled = true; kecamatan.classList.add("disabled-field"); clearFieldError("kecamatan");
       } else if (satker === "UNDANGAN") {
         boxUndangan.classList.remove("hidden");
-
-        status.value = "";
-        status.disabled = true;
-        status.classList.add("disabled-field");
-        clearFieldError("status");
-
-        kecamatan.value = "";
-        kecamatan.disabled = true;
-        kecamatan.classList.add("disabled-field");
-        clearFieldError("kecamatan");
-
-        nip.value = "";
-        nip.disabled = true;
-        nip.classList.add("disabled-field");
-        clearFieldError("nip");
+        status.value = ""; status.disabled = true; status.classList.add("disabled-field"); clearFieldError("status");
+        kecamatan.value = ""; kecamatan.disabled = true; kecamatan.classList.add("disabled-field"); clearFieldError("kecamatan");
+        nip.value = ""; nip.disabled = true; nip.classList.add("disabled-field"); clearFieldError("nip");
         updateNipCounter("");
       }
     }
 
     function handleStatusChange() {
-      var status = document.getElementById("status").value;
-      var nip = document.getElementById("nip");
+      const status = document.getElementById("status").value;
+      const nip = document.getElementById("nip");
       if (status === "ASN") {
-        nip.disabled = false;
-        nip.classList.remove("disabled-field");
-        handleNipInput(nip);
+        nip.disabled = false; nip.classList.remove("disabled-field"); handleNipInput(nip);
       } else {
-        nip.value = "";
-        nip.disabled = true;
-        nip.classList.add("disabled-field");
-        clearFieldError("nip");
-        updateNipCounter("");
+        nip.value = ""; nip.disabled = true; nip.classList.add("disabled-field"); clearFieldError("nip"); updateNipCounter("");
       }
     }
 
-    function cekLokasi() {
-      startAutoGps();
-    }
+    function cekLokasi() { startAutoGps(); }
 
     function hitungJarak(lat1, lon1, lat2, lon2) {
-      var R = 6371e3;
-      var p1 = (lat1 * Math.PI) / 180;
-      var p2 = (lat2 * Math.PI) / 180;
-      var dp = ((lat2 - lat1) * Math.PI) / 180;
-      var dl = ((lon2 - lon1) * Math.PI) / 180;
-      var a = Math.sin(dp / 2) * Math.sin(dp / 2) +
-                Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+      const R = 6371e3;
+      const p1 = (lat1 * Math.PI) / 180, p2 = (lat2 * Math.PI) / 180;
+      const dp = ((lat2 - lat1) * Math.PI) / 180, dl = ((lon2 - lon1) * Math.PI) / 180;
+      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
       return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
@@ -1215,157 +1031,90 @@
       lastBuktiAbsen = null;
       handleSatkerChange();
       updateNipCounter("");
-      var btn = document.getElementById("btnSimpan");
-      btn.disabled = false;
-      btn.innerText = "SIMPAN ABSENSI";
+      const btn = document.getElementById("btnSimpan");
+      btn.disabled = false; btn.innerText = "SIMPAN ABSENSI";
       document.getElementById("resultBox").classList.add("hidden");
       document.getElementById("formContainer").classList.remove("hidden");
     }
 
     function isDuplicateInCache(satkerNorm, namaNorm) {
       if (!satkerNorm || !namaNorm) return null;
-      for (var i = 0; i < publicRekapCache.length; i++) {
-        var row = publicRekapCache[i];
-        if (normalizeClientText(row.satker) === satkerNorm && normalizeClientText(row.nama) === namaNorm) {
-          return row;
-        }
-      }
-      return null;
+      return publicRekapCache.find(row => normalizeClientText(row.satker) === satkerNorm && normalizeClientText(row.nama) === namaNorm) || null;
     }
 
-    function submitForm(e) {
+    async function submitForm(e) {
       e.preventDefault();
       clearAllValidationErrors();
-
-      var satker = normalizeClientText(document.getElementById("satker").value);
-      var jenisMadrasah = document.getElementById("jenisMadrasah").value.trim();
-      var unsurUndangan = document.getElementById("unsurUndangan").value.trim();
-      var status = document.getElementById("status").value.trim();
-      var kecamatan = satker === "INTERNAL KEMENAG" ? "" : document.getElementById("kecamatan").value.trim();
-      var nama = normalizeClientText(document.getElementById("nama").value);
-      var nipInput = document.getElementById("nip");
-      var nipVal = nipInput.value.replace(/\D/g, "");
-
-      var errors = [];
-
-      if (!satker) {
-        errors.push({ fieldId: "satker", message: "Satuan Kerja belum dipilih." });
-      }
-      if (satker === "MADRASAH" && !jenisMadrasah) {
-        errors.push({ fieldId: "jenisMadrasah", message: "Kategori Madrasah belum dipilih." });
-      }
-      if (satker === "UNDANGAN" && !unsurUndangan) {
-        errors.push({ fieldId: "unsurUndangan", message: "Unsur Undangan belum dipilih." });
-      }
+      const satker = normalizeClientText(document.getElementById("satker").value);
+      const jenisMadrasah = document.getElementById("jenisMadrasah").value.trim();
+      const unsurUndangan = document.getElementById("unsurUndangan").value.trim();
+      const status = document.getElementById("status").value.trim();
+      const kecamatan = satker === "INTERNAL KEMENAG" ? "" : document.getElementById("kecamatan").value.trim();
+      const nama = normalizeClientText(document.getElementById("nama").value);
+      const nipVal = document.getElementById("nip").value.replace(/\D/g, "");
+      const errors = [];
+      if (!satker) errors.push({ fieldId: "satker", message: "Satuan Kerja belum dipilih." });
+      if (satker === "MADRASAH" && !jenisMadrasah) errors.push({ fieldId: "jenisMadrasah", message: "Kategori Madrasah belum dipilih." });
+      if (satker === "UNDANGAN" && !unsurUndangan) errors.push({ fieldId: "unsurUndangan", message: "Unsur Undangan belum dipilih." });
       if (satker !== "UNDANGAN") {
-        if (!status) {
-          errors.push({ fieldId: "status", message: "Status belum dipilih." });
-        }
-        if (satker !== "INTERNAL KEMENAG" && !kecamatan) {
-          errors.push({ fieldId: "kecamatan", message: "Kecamatan belum dipilih." });
-        }
-        if (status === "ASN" && !/^\d{18}$/.test(nipVal)) {
-          errors.push({ fieldId: "nip", message: "NIP wajib diisi 18 digit angka untuk status ASN." });
-        }
+        if (!status) errors.push({ fieldId: "status", message: "Status belum dipilih." });
+        if (satker !== "INTERNAL KEMENAG" && !kecamatan) errors.push({ fieldId: "kecamatan", message: "Kecamatan belum dipilih." });
+        if (status === "ASN" && !/^\d{18}$/.test(nipVal)) errors.push({ fieldId: "nip", message: "NIP wajib diisi 18 digit angka untuk status ASN." });
       }
-      if (!nama) {
-        errors.push({ fieldId: "nama", message: "Nama Lengkap belum diisi." });
-      }
+      if (!nama) errors.push({ fieldId: "nama", message: "Nama Lengkap belum diisi." });
       if (satker && nama) {
-        var dup = isDuplicateInCache(satker, nama);
-        if (dup) {
-          errors.push({
-            fieldId: "nama",
-            message: "Nama \"" + nama + "\" sudah terdaftar di Satuan Kerja \"" + satker + "\" (No. Urut " + dup.no + ")."
-          });
-        }
+        const dup = isDuplicateInCache(satker, nama);
+        if (dup) errors.push({ fieldId: "nama", message: `Nama "${nama}" sudah terdaftar di Satuan Kerja "${satker}" (No. Urut ${dup.no}).` });
       }
-      if (userLat === null || userLng === null) {
-        errors.push({ message: "Lokasi GPS belum terbaca. Aktifkan lokasi lalu klik Refresh GPS." });
-      } else if (jarakMeter > appConfig.radius) {
-        errors.push({ message: "Posisi di luar radius lokasi (" + jarakMeter + " m / maks " + appConfig.radius + " m)." });
-      }
+      if (userLat === null || userLng === null) errors.push({ message: "Lokasi GPS belum terbaca. Aktifkan lokasi lalu klik Refresh GPS." });
+      else if (jarakMeter > appConfig.radius) errors.push({ message: `Posisi di luar radius lokasi (${jarakMeter} m / maks ${appConfig.radius} m).` });
+      if (errors.length > 0) { showValidationErrors(errors); return; }
 
-      if (errors.length > 0) {
-        showValidationErrors(errors);
-        return;
-      }
-
-      var btn = document.getElementById("btnSimpan");
-      btn.disabled = true;
-      btn.innerText = "Menyimpan...";
+      const btn = document.getElementById("btnSimpan");
+      btn.disabled = true; btn.innerText = "Menyimpan...";
       showLoading("Menyimpan data absensi...");
-
-      var payload = {
-        satker: satker,
-        jenisMadrasah: jenisMadrasah,
-        unsurUndangan: unsurUndangan,
-        status: status,
-        kecamatan: kecamatan,
-        nama: nama,
-        nip: nipVal,
-        lat: userLat,
-        lng: userLng,
-        jarak: jarakMeter
-      };
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          hideLoading();
-          if (res && res.success) {
-            var waktuBersih = formatWaktuWibClient(res.waktu);
-            document.getElementById("formContainer").classList.add("hidden");
-            document.getElementById("resultBox").classList.remove("hidden");
-            document.getElementById("resNoUrut").innerText = res.noUrut;
-            document.getElementById("resNama").innerText = res.nama;
-            document.getElementById("resNip").innerText = res.nip || "-";
-            document.getElementById("resSatker").innerText = formatSatkerLabel(res.satker, res.detail);
-            document.getElementById("resKecamatan").innerText = res.kecamatan || "-";
-            document.getElementById("resWaktu").innerText = waktuBersih;
-            drawBarcodeToCanvas(document.getElementById("barcodeCanvas"), res.noUrut, 156);
-
-            lastBuktiAbsen = {
-              noUrut: res.noUrut,
-              nama: res.nama,
-              satker: res.satker,
-              detail: res.detail || "-",
-              status: res.status || "-",
-              kecamatan: res.kecamatan || "-",
-              nip: res.nip || "-",
-              waktu: waktuBersih
-            };
-            unduhGambarBuktiAbsen(true);
-
-            if (Array.isArray(res.publicRekap)) {
-              publicRekapCache = res.publicRekap;
-              renderPublicAttendees();
-            }
-          } else {
-            var errMsg = (res && res.message) || "Gagal menyimpan.";
-            if (res && res.isDuplicate) {
-              showValidationErrors([{ fieldId: "nama", message: errMsg }]);
-            } else {
-              showAppAlert(errMsg);
-            }
-            btn.disabled = false;
-            btn.innerText = "SIMPAN ABSENSI";
-          }
-        })
-        .withFailureHandler(function(err) {
-          hideLoading();
-          showAppAlert("Error: " + (err && err.message ? err.message : err));
-          btn.disabled = false;
-          btn.innerText = "SIMPAN ABSENSI";
-        })
-        .simpanAbsensi(payload);
+      try {
+        const res = await callApi("simpanAbsensi", {
+          satker, jenisMadrasah, unsurUndangan, status, kecamatan, nama, nip: nipVal,
+          lat: userLat, lng: userLng, jarak: jarakMeter
+        });
+        hideLoading();
+        if (res && res.success) {
+          const waktuBersih = formatWaktuWibClient(res.waktu);
+          document.getElementById("formContainer").classList.add("hidden");
+          document.getElementById("resultBox").classList.remove("hidden");
+          document.getElementById("resNoUrut").innerText = res.noUrut;
+          document.getElementById("resNama").innerText = res.nama;
+          document.getElementById("resNip").innerText = res.nip || "-";
+          document.getElementById("resSatker").innerText = formatSatkerLabel(res.satker, res.detail);
+          document.getElementById("resKecamatan").innerText = res.kecamatan || "-";
+          document.getElementById("resWaktu").innerText = waktuBersih;
+          drawBarcodeToCanvas(document.getElementById("barcodeCanvas"), res.noUrut, 156);
+          lastBuktiAbsen = {
+            noUrut: res.noUrut, nama: res.nama, satker: res.satker, detail: res.detail || "-",
+            status: res.status || "-", kecamatan: res.kecamatan || "-", nip: res.nip || "-", waktu: waktuBersih
+          };
+          unduhGambarBuktiAbsen(true);
+          if (Array.isArray(res.publicRekap)) { publicRekapCache = res.publicRekap; renderPublicAttendees(); }
+        } else {
+          const errMsg = (res && res.message) || "Gagal menyimpan.";
+          if (res && res.isDuplicate) showValidationErrors([{ fieldId: "nama", message: errMsg }]);
+          else showAppAlert(errMsg);
+          btn.disabled = false; btn.innerText = "SIMPAN ABSENSI";
+        }
+      } catch (err) {
+        hideLoading();
+        showAppAlert("Error: " + (err && err.message ? err.message : err));
+        btn.disabled = false; btn.innerText = "SIMPAN ABSENSI";
+      }
     }
 
     function toggleAdminModal() {
-      var modal = document.getElementById("adminLoginModal");
-      var input = document.getElementById("adminPassInput");
+      const modal = document.getElementById("adminLoginModal");
+      const input = document.getElementById("adminPassInput");
       input.value = "";
       modal.classList.remove("hidden");
-      setTimeout(function() { input.focus(); }, 50);
+      setTimeout(() => input.focus(), 50);
     }
 
     function closeAdminLoginModal() {
@@ -1373,119 +1122,89 @@
       document.getElementById("adminLoginModal").classList.add("hidden");
     }
 
-    function submitAdminLogin(e) {
+    async function submitAdminLogin(e) {
       e.preventDefault();
-      var pass = document.getElementById("adminPassInput").value;
+      const pass = document.getElementById("adminPassInput").value;
       if (!pass) return;
       closeAdminLoginModal();
       showLoading("Memverifikasi admin...");
-      google.script.run
-        .withSuccessHandler(function(valid) {
-          hideLoading();
-          if (valid) {
-            document.getElementById("formContainer").classList.add("hidden");
-            document.getElementById("closedBox").classList.add("hidden");
-            document.getElementById("resultBox").classList.add("hidden");
-            document.getElementById("reportPanel").classList.add("hidden");
-            document.getElementById("adminPanel").classList.remove("hidden");
-            switchTab("tabRekap");
-            loadAdminData();
-          } else {
-            showAppAlert("Password Admin salah!");
-          }
-        })
-        .withFailureHandler(function() {
-          hideLoading();
-          showAppAlert("Gagal memverifikasi admin.");
-        })
-        .loginAdmin(pass);
+      try {
+        const res = await callApi("loginAdmin", { password: pass });
+        hideLoading();
+        if (res && res.valid) {
+          adminPasswordSession = pass;
+          document.getElementById("formContainer").classList.add("hidden");
+          document.getElementById("closedBox").classList.add("hidden");
+          document.getElementById("resultBox").classList.add("hidden");
+          document.getElementById("reportPanel").classList.add("hidden");
+          document.getElementById("adminPanel").classList.remove("hidden");
+          switchTab("tabRekap");
+          await loadAdminData();
+        } else {
+          showAppAlert("Password Admin salah!");
+        }
+      } catch (err) {
+        hideLoading();
+        showAppAlert("Gagal memverifikasi admin.");
+      }
     }
 
     function tutupAdmin() {
       document.getElementById("adminPanel").classList.add("hidden");
       document.getElementById("reportPanel").classList.add("hidden");
-      if (appConfig.statusAbsen && appConfig.statusAbsen !== "BUKA") {
-        document.getElementById("closedBox").classList.remove("hidden");
-      } else {
-        document.getElementById("formContainer").classList.remove("hidden");
-      }
+      if (appConfig.statusAbsen && appConfig.statusAbsen !== "BUKA") document.getElementById("closedBox").classList.remove("hidden");
+      else document.getElementById("formContainer").classList.remove("hidden");
     }
 
     function switchTab(tabId) {
-      document.getElementById("tabRekap").classList.add("hidden");
-      document.getElementById("tabPemenang").classList.add("hidden");
-      document.getElementById("tabJadwal").classList.add("hidden");
+      ["tabRekap", "tabPemenang", "tabJadwal"].forEach(id => document.getElementById(id).classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
-
-      ["btnTabRekap", "btnTabPemenang", "btnTabJadwal"].forEach(function(id) {
-        var b = document.getElementById(id);
-        if (b) {
-          b.className = "btn";
-          b.style.background = "#e2e8f0";
-          b.style.color = "#1e293b";
-        }
+      ["btnTabRekap", "btnTabPemenang", "btnTabJadwal"].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) { b.className = "btn"; b.style.background = "#e2e8f0"; b.style.color = "#1e293b"; }
       });
-
-      var activeBtnId = tabId === "tabRekap" ? "btnTabRekap" : (tabId === "tabPemenang" ? "btnTabPemenang" : "btnTabJadwal");
-      var activeBtn = document.getElementById(activeBtnId);
-      if (activeBtn) {
-        activeBtn.className = "btn btn-green";
-        activeBtn.style.background = "";
-        activeBtn.style.color = "#fff";
-      }
+      const activeBtnId = tabId === "tabRekap" ? "btnTabRekap" : (tabId === "tabPemenang" ? "btnTabPemenang" : "btnTabJadwal");
+      const activeBtn = document.getElementById(activeBtnId);
+      if (activeBtn) { activeBtn.className = "btn btn-green"; activeBtn.style.background = ""; activeBtn.style.color = "#fff"; }
     }
 
     function renderWinnersTable() {
       document.getElementById("totalPemenang").innerText = dataPemenangCache.length;
-      var tbody = document.getElementById("tabelPemenangBody");
+      const tbody = document.getElementById("tabelPemenangBody");
       tbody.innerHTML = "";
-
       if (!dataPemenangCache.length) {
         tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;color:#64748b;'>Belum ada nomor undian pemenang yang diinput.</td></tr>";
         return;
       }
-
-      dataPemenangCache.forEach(function(item) {
-        var satkerInfo = escapeHtml(formatSatkerLabel(item.satker, item.detail));
+      dataPemenangCache.forEach(item => {
         tbody.innerHTML +=
           "<tr>" +
             "<td><strong>" + escapeHtml(item.no) + "</strong></td>" +
             "<td><strong>" + escapeHtml(item.nama) + "</strong><br><span class='muted'>" + (item.nip && item.nip !== "-" ? "NIP: " + escapeHtml(item.nip) : escapeHtml(item.status || "-")) + "</span></td>" +
-            "<td>" + satkerInfo + "<br><span class='muted'>" + escapeHtml(item.kecamatan || "-") + "</span></td>" +
+            "<td>" + escapeHtml(formatSatkerLabel(item.satker, item.detail)) + "<br><span class='muted'>" + escapeHtml(item.kecamatan || "-") + "</span></td>" +
             "<td><button type='button' class='btn btn-danger' onclick=\"hapusPemenang('" + escapeHtml(item.no) + "')\">Hapus</button></td>" +
           "</tr>";
       });
     }
 
     function findParticipantByNumber(noRaw) {
-      var digits = String(noRaw || "").replace(/\D/g, "");
+      const digits = String(noRaw || "").replace(/\D/g, "");
       if (!digits) return null;
-      var keyword = pad4Client(digits);
-      var sumber = dataRekapCache.length ? dataRekapCache : publicRekapCache;
-      for (var i = 0; i < sumber.length; i++) {
-        if (pad4Client(sumber[i].no) === keyword) {
-          return sumber[i];
-        }
-      }
-      return null;
+      const keyword = pad4Client(digits);
+      const sumber = dataRekapCache.length ? dataRekapCache : publicRekapCache;
+      return sumber.find(p => pad4Client(p.no) === keyword) || null;
     }
 
     function handlePemenangNomorInput() {
-      var el = document.getElementById("inputNoPemenang");
-      var cleaned = el.value.replace(/\D/g, "").slice(0, 4);
-      if (el.value !== cleaned) {
-        el.value = cleaned;
-      }
+      const el = document.getElementById("inputNoPemenang");
+      const cleaned = el.value.replace(/\D/g, "").slice(0, 4);
+      if (el.value !== cleaned) el.value = cleaned;
       matchedWinnerParticipant = null;
-      if (!cleaned) {
-        resetPencarianPemenang(true);
-      }
+      if (!cleaned) resetPencarianPemenang(true);
     }
 
     function resetPencarianPemenang(keepInput) {
-      if (!keepInput) {
-        document.getElementById("inputNoPemenang").value = "";
-      }
+      if (!keepInput) document.getElementById("inputNoPemenang").value = "";
       document.getElementById("hasilCariPemenang").innerHTML = "";
       document.getElementById("btnResetPemenangCari").classList.add("hidden");
       document.getElementById("daftarPemenangSection").classList.remove("hidden");
@@ -1493,202 +1212,147 @@
     }
 
     function cariNomorPemenang() {
-      var raw = String(document.getElementById("inputNoPemenang").value || "").trim();
-      var hasilBox = document.getElementById("hasilCariPemenang");
-      var resetBtn = document.getElementById("btnResetPemenangCari");
-      var daftarSection = document.getElementById("daftarPemenangSection");
-
-      if (!raw) {
-        resetPencarianPemenang(false);
-        return;
-      }
-
-      var keyword = pad4Client(raw);
-      var found = findParticipantByNumber(raw);
+      const raw = String(document.getElementById("inputNoPemenang").value || "").trim();
+      const hasilBox = document.getElementById("hasilCariPemenang");
+      const resetBtn = document.getElementById("btnResetPemenangCari");
+      const daftarSection = document.getElementById("daftarPemenangSection");
+      if (!raw) { resetPencarianPemenang(false); return; }
+      const keyword = pad4Client(raw);
+      const found = findParticipantByNumber(raw);
       matchedWinnerParticipant = found;
       resetBtn.classList.remove("hidden");
-
       if (!found) {
         daftarSection.classList.remove("hidden");
-        hasilBox.innerHTML =
-          "<div class='attendee-hint' style='border-color:#fca5a5;background:#fef2f2;color:#991b1b;'>" +
-            "Nomor undian <strong>" + escapeHtml(keyword) + "</strong> tidak ditemukan pada data peserta hadir." +
-          "</div>";
+        hasilBox.innerHTML = `<div class='attendee-hint' style='border-color:#fca5a5;background:#fef2f2;color:#991b1b;'>Nomor undian <strong>${escapeHtml(keyword)}</strong> tidak ditemukan pada data peserta hadir.</div>`;
         return;
       }
-
       daftarSection.classList.add("hidden");
       hasilBox.innerHTML = "";
-
-      var grid = document.createElement("div");
-      grid.className = "attendee-list";
-      grid.style.marginTop = "6px";
-
-      var canvasId = "bc_pemenang_cari_" + String(found.no).replace(/\W/g, "");
-      var actionHtml =
-        "<div class='row-flex' style='justify-content:center;margin-top:8px;'>" +
-          "<button type='button' class='btn btn-green' onclick='bukaKonfirmasiHadiah()'>Konfirmasi Hadiah & Simpan</button>" +
-        "</div>";
-
-      var card = buildAttendeeCardElement(found, canvasId, actionHtml);
-      grid.appendChild(card);
+      const grid = document.createElement("div");
+      grid.className = "attendee-list"; grid.style.marginTop = "6px";
+      const canvasId = "bc_pemenang_cari_" + String(found.no).replace(/\W/g, "");
+      const actionHtml = "<div class='row-flex' style='justify-content:center;margin-top:8px;'><button type='button' class='btn btn-green' onclick='bukaKonfirmasiHadiah()'>Konfirmasi Hadiah & Simpan</button></div>";
+      grid.appendChild(buildAttendeeCardElement(found, canvasId, actionHtml));
       hasilBox.appendChild(grid);
       drawBarcodeToCanvas(document.getElementById(canvasId), found.no, 126);
     }
 
     function toggleConfirmSaveButton() {
-      var chk = document.getElementById("chkHadiahDiterima");
-      var btn = document.getElementById("btnKonfirmasiSimpanPemenang");
-      var checked = Boolean(chk && chk.checked);
+      const chk = document.getElementById("chkHadiahDiterima");
+      const btn = document.getElementById("btnKonfirmasiSimpanPemenang");
+      const checked = Boolean(chk && chk.checked);
       btn.disabled = !checked;
-      if (checked) {
-        btn.classList.remove("disabled-field");
-      } else {
-        btn.classList.add("disabled-field");
-      }
+      if (checked) btn.classList.remove("disabled-field"); else btn.classList.add("disabled-field");
     }
 
     function closeConfirmHandoverModal() {
       pendingWinnerPayload = null;
-      var chk = document.getElementById("chkHadiahDiterima");
+      const chk = document.getElementById("chkHadiahDiterima");
       if (chk) chk.checked = false;
       toggleConfirmSaveButton();
       document.getElementById("confirmHandoverModal").classList.add("hidden");
     }
 
     function bukaKonfirmasiHadiah() {
-      var noRaw = String(document.getElementById("inputNoPemenang").value || "").trim();
-
-      if (!noRaw) {
-        showAppAlert("Masukkan dan cari nomor undian pemenang terlebih dahulu.");
-        return;
-      }
-
-      var found = findParticipantByNumber(noRaw);
+      const noRaw = String(document.getElementById("inputNoPemenang").value || "").trim();
+      if (!noRaw) { showAppAlert("Masukkan dan cari nomor undian pemenang terlebih dahulu."); return; }
+      const found = findParticipantByNumber(noRaw);
       if (!found) {
         cariNomorPemenang();
         showAppAlert("Nomor undian " + pad4Client(noRaw) + " tidak ditemukan. Pastikan nomor sudah benar dan peserta sudah absen.");
         return;
       }
-
       matchedWinnerParticipant = found;
       cariNomorPemenang();
-
-      pendingWinnerPayload = {
-        noRaw: found.no,
-        hadiahRaw: ""
-      };
-
+      pendingWinnerPayload = { noRaw: found.no, hadiahRaw: "" };
       document.getElementById("confirmNoText").innerText = found.no;
       document.getElementById("confirmNamaText").innerText = found.nama || "-";
-
-      var chk = document.getElementById("chkHadiahDiterima");
-      chk.checked = false;
-      toggleConfirmSaveButton();
+      const chk = document.getElementById("chkHadiahDiterima");
+      chk.checked = false; toggleConfirmSaveButton();
       document.getElementById("confirmHandoverModal").classList.remove("hidden");
     }
 
-    function eksekusiSimpanPemenang() {
-      var chk = document.getElementById("chkHadiahDiterima");
+    async function eksekusiSimpanPemenang() {
+      const chk = document.getElementById("chkHadiahDiterima");
       if (!chk || !chk.checked || !pendingWinnerPayload) {
         showAppAlert("Centang konfirmasi bahwa hadiah sudah diberikan dan diterima terlebih dahulu.");
         return;
       }
-
-      var noRaw = pendingWinnerPayload.noRaw;
-      var hadiahRaw = pendingWinnerPayload.hadiahRaw;
+      const payload = { ...pendingWinnerPayload };
       closeConfirmHandoverModal();
-
       showLoading("Menyimpan nomor pemenang...");
-      google.script.run
-        .withSuccessHandler(function(res) {
-          hideLoading();
-          if (res && res.success) {
-            if (Array.isArray(res.pemenang)) {
-              dataPemenangCache = res.pemenang;
-              renderWinnersTable();
-            }
-            resetPencarianPemenang(false);
-            showAppAlert(res.message || "Nomor pemenang berhasil disimpan.");
-          } else {
-            showAppAlert((res && res.message) || "Gagal menyimpan nomor pemenang.");
-          }
-        })
-        .withFailureHandler(function() {
-          hideLoading();
-          showAppAlert("Terjadi kesalahan saat menyimpan nomor pemenang.");
-        })
-        .tambahNomorPemenang(noRaw, hadiahRaw);
+      try {
+        const res = await callApi("tambahNomorPemenang", payload);
+        hideLoading();
+        if (res && res.success) {
+          if (Array.isArray(res.pemenang)) { dataPemenangCache = res.pemenang; renderWinnersTable(); }
+          resetPencarianPemenang(false);
+          showAppAlert(res.message || "Nomor pemenang berhasil disimpan.");
+        } else {
+          showAppAlert((res && res.message) || "Gagal menyimpan nomor pemenang.");
+        }
+      } catch (err) {
+        hideLoading();
+        showAppAlert("Terjadi kesalahan saat menyimpan nomor pemenang.");
+      }
     }
 
-    function hapusPemenang(noFmt) {
-      showAppConfirm("Hapus nomor undian " + noFmt + " dari daftar pemenang?", noFmt);
-    }
+    function hapusPemenang(noFmt) { showAppConfirm("Hapus nomor undian " + noFmt + " dari daftar pemenang?", noFmt); }
 
-    function eksekusiHapusPemenang() {
-      var noFmt = pendingDeleteWinnerNo;
+    async function eksekusiHapusPemenang() {
+      const noFmt = pendingDeleteWinnerNo;
       closeConfirmDeleteWinnerModal();
       if (!noFmt) return;
-
       showLoading("Menghapus nomor pemenang...");
-      google.script.run
-        .withSuccessHandler(function(res) {
-          hideLoading();
-          if (res && Array.isArray(res.pemenang)) {
-            dataPemenangCache = res.pemenang;
-            renderWinnersTable();
-          }
-          showAppAlert((res && res.message) || "Data pemenang berhasil dihapus.");
-        })
-        .withFailureHandler(function() {
-          hideLoading();
-          showAppAlert("Gagal menghapus nomor pemenang.");
-        })
-        .hapusNomorPemenang(noFmt);
+      try {
+        const res = await callApi("hapusNomorPemenang", { noUndianRaw: noFmt });
+        hideLoading();
+        if (res && Array.isArray(res.pemenang)) { dataPemenangCache = res.pemenang; renderWinnersTable(); }
+        showAppAlert((res && res.message) || "Data pemenang berhasil dihapus.");
+      } catch (err) {
+        hideLoading();
+        showAppAlert("Gagal menghapus nomor pemenang.");
+      }
     }
 
-    function loadAdminData() {
+    async function loadAdminData() {
       showLoading("Memuat data rekap...");
-      google.script.run
-        .withSuccessHandler(function(data) {
-          hideLoading();
-          dataRekapCache = (data && data.rekap) || [];
-          dataPemenangCache = (data && data.pemenang) || [];
-          document.getElementById("totalHadir").innerText = dataRekapCache.length;
-          var tbody = document.getElementById("tabelRekapBody");
-          tbody.innerHTML = "";
-          dataRekapCache.forEach(function(row) {
-            tbody.innerHTML +=
-              "<tr>" +
-                "<td><strong>" + escapeHtml(row.no) + "</strong></td>" +
-                "<td>" + escapeHtml(row.nama) + "<br><span class='muted'>" + (row.nip !== "-" ? "NIP: " + escapeHtml(row.nip) : escapeHtml(row.status)) + "</span></td>" +
-                "<td>" + escapeHtml(formatSatkerLabel(row.satker, row.detail)) + "</td>" +
-                "<td>" + escapeHtml(row.kecamatan) + "</td>" +
-              "</tr>";
-          });
-          renderWinnersTable();
-          if (data && data.config) {
-            document.getElementById("admBuka").value = data.config.waktuBuka || "";
-            document.getElementById("admTutup").value = data.config.waktuTutup || "";
-            document.getElementById("admLat").value = data.config.lat || "";
-            document.getElementById("admLng").value = data.config.lng || "";
-            document.getElementById("admRadius").value = data.config.radius || 500;
-          }
-        })
-        .withFailureHandler(function() {
-          hideLoading();
-          showAppAlert("Gagal memuat data admin.");
-        })
-        .getAdminData();
+      try {
+        const data = await callApi("getAdminData");
+        hideLoading();
+        dataRekapCache = (data && data.rekap) || [];
+        dataPemenangCache = (data && data.pemenang) || [];
+        document.getElementById("totalHadir").innerText = dataRekapCache.length;
+        const tbody = document.getElementById("tabelRekapBody");
+        tbody.innerHTML = "";
+        dataRekapCache.forEach(row => {
+          tbody.innerHTML +=
+            "<tr>" +
+              "<td><strong>" + escapeHtml(row.no) + "</strong></td>" +
+              "<td>" + escapeHtml(row.nama) + "<br><span class='muted'>" + (row.nip !== "-" ? "NIP: " + escapeHtml(row.nip) : escapeHtml(row.status)) + "</span></td>" +
+              "<td>" + escapeHtml(formatSatkerLabel(row.satker, row.detail)) + "</td>" +
+              "<td>" + escapeHtml(row.kecamatan) + "</td>" +
+            "</tr>";
+        });
+        renderWinnersTable();
+        if (data && data.config) {
+          document.getElementById("admBuka").value = data.config.waktuBuka || "";
+          document.getElementById("admTutup").value = data.config.waktuTutup || "";
+          document.getElementById("admLat").value = data.config.lat || "";
+          document.getElementById("admLng").value = data.config.lng || "";
+          document.getElementById("admRadius").value = data.config.radius || 500;
+        }
+      } catch (err) {
+        hideLoading();
+        showAppAlert("Gagal memuat data admin.");
+      }
     }
 
     function bukaHalamanLaporan(jenisAwal) {
       document.getElementById("adminPanel").classList.add("hidden");
       document.getElementById("reportPanel").classList.remove("hidden");
-      var sel = document.getElementById("jenisLaporanSelect");
-      if (jenisAwal === "PESERTA" || jenisAwal === "PEMENANG") {
-        sel.value = jenisAwal;
-      }
+      const sel = document.getElementById("jenisLaporanSelect");
+      if (jenisAwal === "PESERTA" || jenisAwal === "PEMENANG") sel.value = jenisAwal;
       renderLaporanPreview();
     }
 
@@ -1698,261 +1362,84 @@
     }
 
     function getRowsForReport(jenis) {
-      if (jenis === "PEMENANG") {
-        return dataPemenangCache.slice();
-      }
-      var pesertaSumber = dataRekapCache.length ? dataRekapCache : publicRekapCache;
-      return pesertaSumber.slice();
+      return jenis === "PEMENANG" ? dataPemenangCache.slice() : (dataRekapCache.length ? dataRekapCache : publicRekapCache).slice();
     }
 
     function renderLaporanPreview() {
-      var jenis = document.getElementById("jenisLaporanSelect").value;
-      var rows = getRowsForReport(jenis);
-      var thead = document.getElementById("reportTableHead");
-      var tbody = document.getElementById("reportTableBody");
-      var judulEl = document.getElementById("reportJudulJenis");
-      var jumlahEl = document.getElementById("reportJumlahData");
-
+      const jenis = document.getElementById("jenisLaporanSelect").value;
+      const rows = getRowsForReport(jenis);
+      const thead = document.getElementById("reportTableHead");
+      const tbody = document.getElementById("reportTableBody");
+      const judulEl = document.getElementById("reportJudulJenis");
+      const jumlahEl = document.getElementById("reportJumlahData");
       if (jenis === "PEMENANG") {
         judulEl.innerText = "Laporan Para Pemenang Undian";
         jumlahEl.innerText = rows.length + " Pemenang";
-        thead.innerHTML =
-          "<tr>" +
-            "<th style='width:38px;'>No</th>" +
-            "<th style='width:100px;'>No. Undian</th>" +
-            "<th>Nama Pemenang</th>" +
-            "<th>Satuan Kerja</th>" +
-            "<th style='width:120px;'>Kecamatan</th>" +
-          "</tr>";
-
-        if (!rows.length) {
-          tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;padding:12px;'>Belum ada data pemenang undian.</td></tr>";
-          return;
-        }
-
-        tbody.innerHTML = rows.map(function(item, idx) {
-          var satkerLengkap = escapeHtml(formatSatkerLabel(item.satker, item.detail));
-          return "<tr>" +
-            "<td style='text-align:center;'>" + (idx + 1) + "</td>" +
-            "<td style='text-align:center;font-weight:bold;'>" + escapeHtml(item.no) + "</td>" +
-            "<td>" + escapeHtml(item.nama || "-") + "</td>" +
-            "<td>" + satkerLengkap + "</td>" +
-            "<td>" + escapeHtml(item.kecamatan || "-") + "</td>" +
-          "</tr>";
-        }).join("");
+        thead.innerHTML = "<tr><th style='width:38px;'>No</th><th style='width:100px;'>No. Undian</th><th>Nama Pemenang</th><th>Satuan Kerja</th><th style='width:120px;'>Kecamatan</th></tr>";
+        tbody.innerHTML = rows.length ? rows.map((item, idx) =>
+          `<tr><td style='text-align:center;'>${idx + 1}</td><td style='text-align:center;font-weight:bold;'>${escapeHtml(item.no)}</td><td>${escapeHtml(item.nama || "-")}</td><td>${escapeHtml(formatSatkerLabel(item.satker, item.detail))}</td><td>${escapeHtml(item.kecamatan || "-")}</td></tr>`
+        ).join("") : "<tr><td colspan='5' style='text-align:center;padding:12px;'>Belum ada data pemenang undian.</td></tr>";
       } else {
         judulEl.innerText = "Laporan Keseluruhan Peserta yang Hadir";
         jumlahEl.innerText = rows.length + " Peserta";
-        thead.innerHTML =
-          "<tr>" +
-            "<th style='width:38px;'>No</th>" +
-            "<th style='width:115px;'>No. Urut dan No. Undian</th>" +
-            "<th>Nama Lengkap</th>" +
-            "<th style='width:125px;'>NIP</th>" +
-            "<th>Satuan Kerja</th>" +
-            "<th style='width:75px;'>Status</th>" +
-            "<th>Kecamatan</th>" +
-          "</tr>";
-
-        if (!rows.length) {
-          tbody.innerHTML = "<tr><td colspan='7' style='text-align:center;padding:12px;'>Belum ada data kehadiran peserta.</td></tr>";
-          return;
-        }
-
-        tbody.innerHTML = rows.map(function(item, idx) {
-          var satkerLengkap = escapeHtml(formatSatkerLabel(item.satker, item.detail));
-          return "<tr>" +
-            "<td style='text-align:center;'>" + (idx + 1) + "</td>" +
-            "<td style='text-align:center;font-weight:bold;'>" + escapeHtml(item.no) + "</td>" +
-            "<td>" + escapeHtml(item.nama) + "</td>" +
-            "<td>" + escapeHtml(item.nip && item.nip !== "-" ? item.nip : "-") + "</td>" +
-            "<td>" + satkerLengkap + "</td>" +
-            "<td>" + escapeHtml(item.status || "-") + "</td>" +
-            "<td>" + escapeHtml(item.kecamatan || "-") + "</td>" +
-          "</tr>";
-        }).join("");
+        thead.innerHTML = "<tr><th style='width:38px;'>No</th><th style='width:115px;'>No. Urut dan No. Undian</th><th>Nama Lengkap</th><th style='width:125px;'>NIP</th><th>Satuan Kerja</th><th style='width:75px;'>Status</th><th>Kecamatan</th></tr>";
+        tbody.innerHTML = rows.length ? rows.map((item, idx) =>
+          `<tr><td style='text-align:center;'>${idx + 1}</td><td style='text-align:center;font-weight:bold;'>${escapeHtml(item.no)}</td><td>${escapeHtml(item.nama)}</td><td>${escapeHtml(item.nip && item.nip !== "-" ? item.nip : "-")}</td><td>${escapeHtml(formatSatkerLabel(item.satker, item.detail))}</td><td>${escapeHtml(item.status || "-")}</td><td>${escapeHtml(item.kecamatan || "-")}</td></tr>`
+        ).join("") : "<tr><td colspan='7' style='text-align:center;padding:12px;'>Belum ada data kehadiran peserta.</td></tr>";
       }
     }
 
     function buildPdfDocumentHtml(jenis, rows, autoPrint) {
-      var isPemenang = jenis === "PEMENANG";
-      var labelJenis = isPemenang ? "LAPORAN PARA PEMENANG UNDIAN" : "LAPORAN KESELURUHAN PESERTA YANG HADIR";
-      var tableRowsHtml = "";
-
-      if (isPemenang) {
-        if (!rows.length) {
-          tableRowsHtml = "<tr><td colspan='5' style='text-align:center;padding:12px;'>Belum ada data pemenang undian.</td></tr>";
-        } else {
-          rows.forEach(function(item, idx) {
-            var satkerLengkap = escapeHtml(formatSatkerLabel(item.satker, item.detail));
-            tableRowsHtml +=
-              "<tr>" +
-                "<td style='text-align:center;'>" + (idx + 1) + "</td>" +
-                "<td style='text-align:center;font-weight:bold;'>" + escapeHtml(item.no) + "</td>" +
-                "<td>" + escapeHtml(item.nama || "-") + "</td>" +
-                "<td>" + satkerLengkap + "</td>" +
-                "<td>" + escapeHtml(item.kecamatan || "-") + "</td>" +
-              "</tr>";
-          });
-        }
-      } else {
-        if (!rows.length) {
-          tableRowsHtml = "<tr><td colspan='7' style='text-align:center;padding:12px;'>Belum ada data kehadiran peserta.</td></tr>";
-        } else {
-          rows.forEach(function(item, idx) {
-            var satkerLengkap = escapeHtml(formatSatkerLabel(item.satker, item.detail));
-            tableRowsHtml +=
-              "<tr>" +
-                "<td style='text-align:center;'>" + (idx + 1) + "</td>" +
-                "<td style='text-align:center;font-weight:bold;'>" + escapeHtml(item.no) + "</td>" +
-                "<td>" + escapeHtml(item.nama) + "</td>" +
-                "<td>" + escapeHtml(item.nip && item.nip !== "-" ? item.nip : "-") + "</td>" +
-                "<td>" + satkerLengkap + "</td>" +
-                "<td>" + escapeHtml(item.status || "-") + "</td>" +
-                "<td>" + escapeHtml(item.kecamatan || "-") + "</td>" +
-              "</tr>";
-          });
-        }
-      }
-
-      var theadHtml = isPemenang
-        ? "<tr>" +
-            "<th style='width:38px;'>No</th>" +
-            "<th style='width:105px;'>No. Undian</th>" +
-            "<th>Nama Pemenang</th>" +
-            "<th>Satuan Kerja</th>" +
-            "<th style='width:120px;'>Kecamatan</th>" +
-          "</tr>"
-        : "<tr>" +
-            "<th style='width:38px;'>No</th>" +
-            "<th style='width:115px;'>No. Urut dan No. Undian</th>" +
-            "<th>Nama Lengkap</th>" +
-            "<th style='width:125px;'>NIP</th>" +
-            "<th>Satuan Kerja</th>" +
-            "<th style='width:75px;'>Status</th>" +
-            "<th>Kecamatan</th>" +
-          "</tr>";
-
-      var pageTitle = labelJenis + " - " + PDF_KOP_LINE_2 + " " + PDF_KOP_LINE_3;
-      var autoPrintScript = autoPrint
-        ? "<script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>"
-        : "";
-
-      return "<!DOCTYPE html>" +
-        "<html lang='id'>" +
-        "<head>" +
-          "<meta charset='UTF-8'>" +
-          "<title>" + escapeHtml(pageTitle) + "</title>" +
-          "<style>" +
-            "body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 24px; }" +
-            ".kop { text-align: center; border-bottom: 3px double #064e3b; padding-bottom: 12px; margin-bottom: 14px; }" +
-            ".kop-l1 { font-size: 14px; font-weight: 800; text-transform: uppercase; line-height: 1.35; letter-spacing: 0.2px; }" +
-            ".kop-l2 { font-size: 13px; font-weight: 800; text-transform: uppercase; line-height: 1.35; margin-top: 2px; }" +
-            ".kop-l3 { font-size: 13px; font-weight: 800; text-transform: uppercase; line-height: 1.35; margin-top: 2px; }" +
-            ".kop-addr1 { font-size: 11px; color: #1f2937; margin-top: 6px; line-height: 1.35; }" +
-            ".kop-addr2 { font-size: 11px; color: #1f2937; margin-top: 2px; font-weight: 600; }" +
-            ".report-title { text-align: center; font-size: 13px; font-weight: 800; margin: 10px 0; text-decoration: underline; }" +
-            ".meta { font-size: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; }" +
-            "table { width: 100%; border-collapse: collapse; font-size: 11px; }" +
-            "th, td { border: 1px solid #374151; padding: 6px 8px; vertical-align: top; }" +
-            "th { background: #ecfdf5; font-weight: 700; text-align: center; }" +
-            "@media print { .no-print { display: none; } }" +
-          "</style>" +
-        "</head>" +
-        "<body>" +
-          "<div class='kop'>" +
-            "<div class='kop-l1'>" + escapeHtml(PDF_KOP_LINE_1) + "</div>" +
-            "<div class='kop-l2'>" + escapeHtml(PDF_KOP_LINE_2) + "</div>" +
-            "<div class='kop-l3'>" + escapeHtml(PDF_KOP_LINE_3) + "</div>" +
-            "<div class='kop-addr1'>" + escapeHtml(PDF_ADDR_LINE_1) + "</div>" +
-            "<div class='kop-addr2'>" + escapeHtml(PDF_ADDR_LINE_2) + "</div>" +
-          "</div>" +
-          "<div class='report-title'>" + escapeHtml(labelJenis) + "</div>" +
-          "<div class='meta'>" +
-            "<div><strong>Total Data:</strong> " + rows.length + (isPemenang ? " Pemenang" : " Peserta") + "</div>" +
-            "<div><strong>Dicetak:</strong> " + escapeHtml(new Date().toLocaleString("id-ID")) + "</div>" +
-          "</div>" +
-          "<table>" +
-            "<thead>" + theadHtml + "</thead>" +
-            "<tbody>" + tableRowsHtml + "</tbody>" +
-          "</table>" +
-          "<div class='no-print' style='margin-top:16px;text-align:right;'>" +
-            "<button onclick='window.print()' style='padding:8px 14px;background:#047857;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;'>Simpan PDF / Cetak</button>" +
-          "</div>" +
-          autoPrintScript +
-        "</body>" +
-        "</html>";
+      const isPemenang = jenis === "PEMENANG";
+      const labelJenis = isPemenang ? "LAPORAN PARA PEMENANG UNDIAN" : "LAPORAN KESELURUHAN PESERTA YANG HADIR";
+      const theadHtml = isPemenang
+        ? "<tr><th style='width:38px;'>No</th><th style='width:105px;'>No. Undian</th><th>Nama Pemenang</th><th>Satuan Kerja</th><th style='width:120px;'>Kecamatan</th></tr>"
+        : "<tr><th style='width:38px;'>No</th><th style='width:115px;'>No. Urut dan No. Undian</th><th>Nama Lengkap</th><th style='width:125px;'>NIP</th><th>Satuan Kerja</th><th style='width:75px;'>Status</th><th>Kecamatan</th></tr>";
+      const tableRowsHtml = rows.length ? rows.map((item, idx) => isPemenang
+        ? `<tr><td style='text-align:center;'>${idx + 1}</td><td style='text-align:center;font-weight:bold;'>${escapeHtml(item.no)}</td><td>${escapeHtml(item.nama || "-")}</td><td>${escapeHtml(formatSatkerLabel(item.satker, item.detail))}</td><td>${escapeHtml(item.kecamatan || "-")}</td></tr>`
+        : `<tr><td style='text-align:center;'>${idx + 1}</td><td style='text-align:center;font-weight:bold;'>${escapeHtml(item.no)}</td><td>${escapeHtml(item.nama)}</td><td>${escapeHtml(item.nip && item.nip !== "-" ? item.nip : "-")}</td><td>${escapeHtml(formatSatkerLabel(item.satker, item.detail))}</td><td>${escapeHtml(item.status || "-")}</td><td>${escapeHtml(item.kecamatan || "-")}</td></tr>`
+      ).join("") : `<tr><td colspan='${isPemenang ? 5 : 7}' style='text-align:center;padding:12px;'>Belum ada data.</td></tr>`;
+      const autoPrintScript = autoPrint ? "<script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>" : "";
+      return `<!DOCTYPE html><html lang='id'><head><meta charset='UTF-8'><title>${escapeHtml(labelJenis)}</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#111827;margin:24px}.kop{text-align:center;border-bottom:3px double #064e3b;padding-bottom:12px;margin-bottom:14px}.kop-l1{font-size:14px;font-weight:800;text-transform:uppercase}.kop-l2,.kop-l3{font-size:13px;font-weight:800;text-transform:uppercase;margin-top:2px}.kop-addr1,.kop-addr2{font-size:11px;color:#1f2937;margin-top:4px}.report-title{text-align:center;font-size:13px;font-weight:800;margin:10px 0;text-decoration:underline}.meta{font-size:12px;margin-bottom:12px;display:flex;justify-content:space-between}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #374151;padding:6px 8px}th{background:#ecfdf5;font-weight:700;text-align:center}@media print{.no-print{display:none}}</style></head><body><div class='kop'><div class='kop-l1'>${escapeHtml(PDF_KOP_LINE_1)}</div><div class='kop-l2'>${escapeHtml(PDF_KOP_LINE_2)}</div><div class='kop-l3'>${escapeHtml(PDF_KOP_LINE_3)}</div><div class='kop-addr1'>${escapeHtml(PDF_ADDR_LINE_1)}</div><div class='kop-addr2'>${escapeHtml(PDF_ADDR_LINE_2)}</div></div><div class='report-title'>${escapeHtml(labelJenis)}</div><div class='meta'><div><strong>Total Data:</strong> ${rows.length} ${isPemenang ? "Pemenang" : "Peserta"}</div><div><strong>Dicetak:</strong> ${escapeHtml(new Date().toLocaleString("id-ID"))}</div></div><table><thead>${theadHtml}</thead><tbody>${tableRowsHtml}</tbody></table><div class='no-print' style='margin-top:16px;text-align:right;'><button onclick='window.print()' style='padding:8px 14px;background:#047857;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;'>Simpan PDF / Cetak</button></div>${autoPrintScript}</body></html>`;
     }
 
     function openPdfPrintWindow(jenis, autoPrint) {
-      var rows = getRowsForReport(jenis);
-      var printWin = window.open("", "_blank", "width=950,height=720");
-      if (!printWin) {
-        showAppAlert("Pop-up diblokir browser. Izinkan pop-up untuk menyimpan file PDF.");
-        return false;
-      }
-      var htmlDoc = buildPdfDocumentHtml(jenis, rows, autoPrint);
-      printWin.document.open();
-      printWin.document.write(htmlDoc);
-      printWin.document.close();
+      const rows = getRowsForReport(jenis);
+      const printWin = window.open("", "_blank", "width=950,height=720");
+      if (!printWin) { showAppAlert("Pop-up diblokir browser. Izinkan pop-up untuk menyimpan file PDF."); return false; }
+      printWin.document.open(); printWin.document.write(buildPdfDocumentHtml(jenis, rows, autoPrint)); printWin.document.close();
       return true;
     }
 
-    function simpanLaporanPdf() {
-      var jenis = document.getElementById("jenisLaporanSelect").value;
-      openPdfPrintWindow(jenis, false);
-    }
+    function simpanLaporanPdf() { openPdfPrintWindow(document.getElementById("jenisLaporanSelect").value, false); }
 
     function kirimLaporanPdfViaWhatsApp() {
-      var jenis = document.getElementById("jenisLaporanSelect").value;
-      var rows = getRowsForReport(jenis);
-      var isPemenang = jenis === "PEMENANG";
-      var labelJenis = isPemenang ? "LAPORAN PARA PEMENANG UNDIAN" : "LAPORAN KESELURUHAN PESERTA YANG HADIR";
-
-      var opened = openPdfPrintWindow(jenis, true);
-      if (!opened) return;
-
-      var pesan = "*" + labelJenis + "*\n";
-      pesan += "*" + PDF_KOP_LINE_2 + " (" + PDF_KOP_LINE_3 + ")*\n";
-      pesan += "Total: *" + rows.length + (isPemenang ? " Pemenang" : " Peserta") + "*\n\n";
-
-      if (rows.length) {
-        var limit = Math.min(rows.length, 15);
-        for (var i = 0; i < limit; i++) {
-          var item = rows[i];
-          if (isPemenang) {
-            pesan += (i + 1) + ". No. *" + item.no + "* - " + item.nama + " (" + item.satker + ")\n";
-          } else {
-            pesan += (i + 1) + ". [" + item.no + "] " + item.nama + " - " + item.satker + "\n";
-          }
-        }
-        if (rows.length > limit) {
-          pesan += "...dan " + (rows.length - limit) + " data lainnya.\n";
-        }
+      const jenis = document.getElementById("jenisLaporanSelect").value;
+      const rows = getRowsForReport(jenis);
+      const isPemenang = jenis === "PEMENANG";
+      if (!openPdfPrintWindow(jenis, true)) return;
+      let pesan = `*${isPemenang ? "LAPORAN PARA PEMENANG UNDIAN" : "LAPORAN KESELURUHAN PESERTA YANG HADIR"}*\n*${PDF_KOP_LINE_2} (${PDF_KOP_LINE_3})*\nTotal: *${rows.length} ${isPemenang ? "Pemenang" : "Peserta"}*\n\n`;
+      const limit = Math.min(rows.length, 15);
+      for (let i = 0; i < limit; i++) {
+        const item = rows[i];
+        pesan += isPemenang ? `${i + 1}. No. *${item.no}* - ${item.nama} (${item.satker})\n` : `${i + 1}. [${item.no}] ${item.nama} - ${item.satker}\n`;
       }
-
+      if (rows.length > limit) pesan += `...dan ${rows.length - limit} data lainnya.\n`;
       pesan += "\n_Silakan lampirkan file PDF laporan yang baru disimpan/dicetak._";
-
-      setTimeout(function() {
-        var waUrl = "https://wa.me/?text=" + encodeURIComponent(pesan);
-        window.open(waUrl, "_blank");
-      }, 450);
+      setTimeout(() => window.open("https://wa.me/?text=" + encodeURIComponent(pesan), "_blank"), 450);
     }
 
     function ambilKoordinatSekarangAdmin() {
-      if (!navigator.geolocation) {
-        showAppAlert("Browser tidak mendukung GPS.");
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(function(pos) {
+      if (!navigator.geolocation) { showAppAlert("Browser tidak mendukung GPS."); return; }
+      navigator.geolocation.getCurrentPosition(pos => {
         document.getElementById("admLat").value = pos.coords.latitude.toFixed(6);
         document.getElementById("admLng").value = pos.coords.longitude.toFixed(6);
         showAppAlert("Koordinat lokasi berhasil diambil.");
       });
     }
 
-    function simpanSettingAdmin() {
-      var payload = {
+    async function simpanSettingAdmin() {
+      const payload = {
         waktuBuka: document.getElementById("admBuka").value,
         waktuTutup: document.getElementById("admTutup").value,
         lat: document.getElementById("admLat").value,
@@ -1960,16 +1447,15 @@
         radius: document.getElementById("admRadius").value
       };
       showLoading("Menyimpan pengaturan...");
-      google.script.run
-        .withSuccessHandler(function(res) {
-          hideLoading();
-          showSaveSuccessModal((res && res.message) || "Pengaturan jadwal dan koordinat berhasil disimpan!");
-        })
-        .withFailureHandler(function() {
-          hideLoading();
-          showAppAlert("Gagal menyimpan pengaturan.");
-        })
-        .updatePengaturanAdmin(payload);
+      try {
+        const res = await callApi("updatePengaturanAdmin", payload);
+        hideLoading();
+        showSaveSuccessModal((res && res.message) || "Pengaturan jadwal dan koordinat berhasil disimpan!");
+        await syncInitialFromServer();
+      } catch (err) {
+        hideLoading();
+        showAppAlert("Gagal menyimpan pengaturan.");
+      }
     }
 
     window.addEventListener("DOMContentLoaded", initApp);
