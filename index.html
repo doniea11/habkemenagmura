@@ -2,32 +2,66 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#047857">
   <title>Absensi Upacara HAB ke 81</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root { --g-dark:#064e3b; --g-main:#047857; --g-mid:#059669; --g-light:#10b981; --gold-bright:#fde047; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:linear-gradient(160deg,#ecfdf5 0%,#f1f5f9 48%,#d1fae5 100%); background-attachment:fixed; color:#1e293b; }
-    .header { background:linear-gradient(120deg,var(--g-dark),var(--g-main),var(--g-mid),var(--g-main)); color:#fff; }
+    * {
+      box-sizing:border-box;
+      -webkit-tap-highlight-color:transparent;
+    }
+    html, body {
+      margin:0;
+      padding:0;
+      width:100%;
+      min-height:100dvh;
+      overflow-x:hidden;
+      overscroll-behavior-y:none;
+      touch-action:pan-y;
+      -webkit-text-size-adjust:100%;
+      text-size-adjust:100%;
+      user-select:none;
+      -webkit-user-select:none;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:linear-gradient(160deg,#ecfdf5 0%,#f1f5f9 48%,#d1fae5 100%);
+      background-attachment:fixed;
+      color:#1e293b;
+    }
+    input, select, textarea, .meta-box, table {
+      user-select:text;
+      -webkit-user-select:text;
+    }
+    .header {
+      background:linear-gradient(120deg,var(--g-dark),var(--g-main),var(--g-mid),var(--g-main));
+      color:#fff;
+      padding-top:env(safe-area-inset-top);
+      position:sticky;
+      top:0;
+      z-index:50;
+    }
     .header-inner { max-width:820px; margin:0 auto; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
     .header h1 { margin:0; font-size:19px; font-weight:900; color:var(--gold-bright); }
     .header p { margin:2px 0 0; font-size:12px; color:#d1fae5; }
-    .btn { border:none; border-radius:8px; padding:8px 12px; font-size:12px; font-weight:600; cursor:pointer; }
+    .btn { border:none; border-radius:8px; padding:8px 12px; font-size:12px; font-weight:600; cursor:pointer; touch-action:manipulation; }
     .btn-admin { background:rgba(6,78,59,.75); color:#fff; border:1px solid rgba(167,243,208,.65); }
     .btn-primary { width:100%; background:linear-gradient(90deg,var(--g-main),var(--g-mid),var(--g-light)); color:#fff; padding:12px; font-size:14px; font-weight:700; border-radius:10px; }
     .btn-green { background:linear-gradient(90deg,var(--g-main),var(--g-mid)); color:#fff; }
     .btn-amber { background:#d97706; color:#fff; }
     .btn-blue { background:#2563eb; color:#fff; padding:6px 10px; font-size:11px; white-space:nowrap; }
     .btn-danger { background:#b91c1c; color:#fff; padding:5px 8px; font-size:11px; }
-    .container { max-width:820px; margin:0 auto; padding:16px; }
+    .container { max-width:820px; margin:0 auto; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
     .card { background:rgba(255,255,255,.96); border-radius:14px; padding:18px; border:1px solid #d1fae5; margin-bottom:14px; }
     .gps-box { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; font-size:12px; margin-bottom:14px; }
     .gps-ok { background:#ecfdf5; border-color:#6ee7b7; color:#065f46; }
     .gps-warn { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
     .form-group { margin-bottom:14px; }
     label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; color:#064e3b; }
-    input, select { width:100%; padding:10px; font-size:13px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; }
+    input, select { width:100%; padding:10px; font-size:16px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; touch-action:manipulation; }
     .disabled-field { background:#f1f5f9 !important; color:#94a3b8 !important; cursor:not-allowed; }
     .row-flex { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
@@ -222,6 +256,19 @@
     let gpsLocked = false;
     let gpsSampleCount = 0;
 
+    // Kunci gestur zoom (iOS Safari & double-tap)
+    ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+      document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+    });
+    let lastTouchEnd = 0;
+    document.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300 && !e.target.closest("input, select, textarea")) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+
     async function callExec(action, payload) {
       const res = await fetch(EXEC_URL, {
         method: "POST",
@@ -293,7 +340,6 @@
 
       stopGpsWatch();
 
-      // Pancing pembacaan awal agar browser mobile langsung membuka permintaan izin/GPS
       navigator.geolocation.getCurrentPosition(
         (pos) => applyGpsReading(pos, false),
         () => {},
@@ -331,9 +377,7 @@
         userAccuracy = acc;
       }
 
-      if (fromWatch) {
-        gpsSampleCount += 1;
-      }
+      if (fromWatch) gpsSampleCount += 1;
 
       if (acc <= GPS_LOCK_ACCURACY_M || gpsSampleCount >= GPS_MIN_SAMPLES_FOR_LOCK) {
         gpsLocked = true;
