@@ -18,7 +18,7 @@
     .btn-primary { width:100%; background:linear-gradient(90deg,var(--g-main),var(--g-mid),var(--g-light)); color:#fff; padding:12px; font-size:14px; font-weight:700; border-radius:10px; }
     .btn-green { background:linear-gradient(90deg,var(--g-main),var(--g-mid)); color:#fff; }
     .btn-amber { background:#d97706; color:#fff; }
-    .btn-blue { background:#2563eb; color:#fff; padding:6px 10px; font-size:11px; }
+    .btn-blue { background:#2563eb; color:#fff; padding:6px 10px; font-size:11px; white-space:nowrap; }
     .btn-danger { background:#b91c1c; color:#fff; padding:5px 8px; font-size:11px; }
     .container { max-width:820px; margin:0 auto; padding:16px; }
     .card { background:rgba(255,255,255,.96); border-radius:14px; padding:18px; border:1px solid #d1fae5; margin-bottom:14px; }
@@ -82,8 +82,8 @@
 
     <div id="formContainer" class="card">
       <div id="gpsStatus" class="gps-box">
-        <span id="gpsText">Mendeteksi titik koordinat GPS...</span>
-        <button type="button" class="btn btn-blue" onclick="startAutoGps()">Refresh GPS</button>
+        <span id="gpsText">Mendeteksi & mengunci titik koordinat GPS...</span>
+        <button type="button" class="btn btn-blue" onclick="startAutoGps(true)">Refresh GPS</button>
       </div>
       <form id="absenForm" onsubmit="submitForm(event)">
         <div class="form-group">
@@ -211,11 +211,16 @@
   <script>
     // GANTI DENGAN URL /exec HASIL DEPLOY GOOGLE APPS SCRIPT
     const EXEC_URL = "https://script.google.com/macros/s/AKfycbw5c6fV7m-xRCwt58GijnpbUGi3b-XI25HNwdxDA985b7UA-O6Z8Zf3xxTEx5xYwrIO/exec";
+    const GPS_LOCK_ACCURACY_M = 25;
+    const GPS_MIN_SAMPLES_FOR_LOCK = 3;
 
     let appConfig = { statusAbsen: "BUKA", lat: -3.190374, lng: 102.933042, radius: 500 };
     let publicRekapCache = [];
     let adminPassSession = "";
-    let userLat = null, userLng = null, jarakMeter = null;
+    let userLat = null, userLng = null, userAccuracy = null, jarakMeter = null;
+    let gpsWatchId = null;
+    let gpsLocked = false;
+    let gpsSampleCount = 0;
 
     async function callExec(action, payload) {
       const res = await fetch(EXEC_URL, {
@@ -236,15 +241,106 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function startAutoGps() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition((pos) => {
-        userLat = pos.coords.latitude; userLng = pos.coords.longitude;
-        jarakMeter = Math.round(hitungJarak(userLat, userLng, appConfig.lat, appConfig.lng));
-        const box = document.getElementById("gpsStatus"), txt = document.getElementById("gpsText");
-        if (jarakMeter <= appConfig.radius) { box.className = "gps-box gps-ok"; txt.innerText = `Lokasi Valid (${jarakMeter} m / maks ${appConfig.radius} m)`; }
-        else { box.className = "gps-box gps-warn"; txt.innerText = `Di luar radius (${jarakMeter} m / maks ${appConfig.radius} m)`; }
-      }, () => { document.getElementById("gpsText").innerText = "Izinkan GPS/Lokasi."; });
+    function stopGpsWatch() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+    }
+
+    function refreshDistanceView() {
+      const box = document.getElementById("gpsStatus");
+      const txt = document.getElementById("gpsText");
+      if (userLat === null || userLng === null) return;
+
+      const targetLat = Number(appConfig.lat);
+      const targetLng = Number(appConfig.lng);
+      const radius = Number(appConfig.radius) || 500;
+      jarakMeter = Math.round(hitungJarak(userLat, userLng, targetLat, targetLng));
+
+      const accLabel = userAccuracy !== null ? ` ±${Math.round(userAccuracy)}m` : "";
+      const lockLabel = gpsLocked ? "TERKUNCI" : "MEMINDAHKAN";
+
+      if (jarakMeter <= radius) {
+        box.className = "gps-box gps-ok";
+        txt.innerText = `GPS ${lockLabel}${accLabel}: Valid (${jarakMeter} m / maks ${radius} m)`;
+      } else {
+        box.className = "gps-box gps-warn";
+        txt.innerText = `GPS ${lockLabel}${accLabel}: Di luar radius (${jarakMeter} m / maks ${radius} m)`;
+      }
+    }
+
+    function startAutoGps(forceUnlock = false) {
+      const box = document.getElementById("gpsStatus");
+      const txt = document.getElementById("gpsText");
+
+      if (!navigator.geolocation) {
+        box.className = "gps-box gps-warn";
+        txt.innerText = "Perangkat/browser tidak mendukung GPS.";
+        return;
+      }
+
+      if (forceUnlock) {
+        gpsLocked = false;
+        gpsSampleCount = 0;
+        userLat = null;
+        userLng = null;
+        userAccuracy = null;
+        jarakMeter = null;
+        box.className = "gps-box";
+        txt.innerText = "Mengunci ulang titik koordinat GPS...";
+      }
+
+      stopGpsWatch();
+
+      // Pancing pembacaan awal agar browser mobile langsung membuka permintaan izin/GPS
+      navigator.geolocation.getCurrentPosition(
+        (pos) => applyGpsReading(pos, false),
+        () => {},
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+
+      gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => applyGpsReading(pos, true),
+        (err) => {
+          if (userLat === null) {
+            box.className = "gps-box gps-warn";
+            txt.innerText = err && err.code === 1
+              ? "Izin lokasi ditolak. Aktifkan GPS/Lokasi lalu klik Refresh GPS."
+              : "Gagal mengunci GPS. Pastikan GPS aktif lalu klik Refresh GPS.";
+          }
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    }
+
+    function applyGpsReading(pos, fromWatch) {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const acc = Number(pos.coords.accuracy) || 999;
+
+      if (gpsLocked && userLat !== null && userLng !== null) {
+        refreshDistanceView();
+        return;
+      }
+
+      const isBetter = userLat === null || acc <= (userAccuracy ?? Infinity);
+      if (isBetter) {
+        userLat = lat;
+        userLng = lng;
+        userAccuracy = acc;
+      }
+
+      if (fromWatch) {
+        gpsSampleCount += 1;
+      }
+
+      if (acc <= GPS_LOCK_ACCURACY_M || gpsSampleCount >= GPS_MIN_SAMPLES_FOR_LOCK) {
+        gpsLocked = true;
+        stopGpsWatch();
+      }
+
+      refreshDistanceView();
     }
 
     function handleSatkerChange() {
@@ -272,8 +368,9 @@
 
     async function submitForm(e) {
       e.preventDefault();
-      if (userLat === null) return alert("GPS belum terbaca.");
-      if (jarakMeter > appConfig.radius) return alert("Di luar radius lokasi.");
+      if (userLat === null || userLng === null) return alert("GPS belum terkunci. Tunggu sebentar atau klik Refresh GPS.");
+      refreshDistanceView();
+      if (jarakMeter > (Number(appConfig.radius) || 500)) return alert("Di luar radius lokasi.");
       showLoading("Menyimpan absensi...");
       const res = await callExec("simpanAbsensi", {
         satker: document.getElementById("satker").value,
@@ -353,6 +450,8 @@
         radius: document.getElementById("admRadius").value
       });
       alert(res.message);
+      const cfg = await callExec("getConfig");
+      if (cfg && cfg.lat) { appConfig = cfg; refreshDistanceView(); }
     }
 
     function renderPublicAttendees() {
@@ -365,16 +464,22 @@
     }
 
     async function initApp() {
-      startAutoGps();
       try {
         const cfg = await callExec("getConfig");
         if (cfg && cfg.lat) appConfig = cfg;
         const list = await callExec("getPublicAbsensiList");
         if (Array.isArray(list)) { publicRekapCache = list; renderPublicAttendees(); }
       } catch (e) {}
+      startAutoGps(false);
     }
 
     window.addEventListener("DOMContentLoaded", initApp);
+    window.addEventListener("pageshow", (ev) => {
+      if (ev.persisted) startAutoGps(true);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !gpsLocked) startAutoGps(false);
+    });
   </script>
 </body>
 </html>
